@@ -70,7 +70,7 @@ test('voorkeuren per gebruiker: dashboard los per account, gevalideerd; vaste do
   assert.equal((await admin.put('/api/me/preferences', { dashboard: null })).status, 200);
   // Dashboard: standaard vier blokken (bouwronde 7: Aandacht nodig, Vastgezet, Inbox, Bij de klant)
   const d = (await free.get('/api/me/preferences')).data.dashboard.widgets.map((w) => w.id);
-  assert.deepEqual(d, ['attention', 'pinned', 'inbox', 'waiting']);
+  assert.deepEqual(d, ['attention', 'pinned', 'inbox']);
   // Freelancer (geen publicatierecht, geen beheerder): geen klantactiviteit of opslag
   const avail = (await free.get('/api/dashboard')).data.available.map((w) => w.id);
   assert.ok(!avail.includes('storage') && !avail.includes('activity'), avail.join());
@@ -80,7 +80,7 @@ test('voorkeuren per gebruiker: dashboard los per account, gevalideerd; vaste do
   const layout = [{ id: 'recent', size: 'wide' }, { id: 'tasks', size: 'normal' }, { id: 'uploads', size: 'normal' }];
   assert.equal((await free.put('/api/me/preferences', { dashboard: { widgets: layout } })).status, 200);
   assert.deepEqual((await free.get('/api/me/preferences')).data.dashboard.widgets, layout);
-  assert.deepEqual((await viewer.get('/api/me/preferences')).data.dashboard.widgets.map((w) => w.id), ['attention', 'pinned', 'inbox', 'waiting'], 'ander account ongewijzigd');
+  assert.deepEqual((await viewer.get('/api/me/preferences')).data.dashboard.widgets.map((w) => w.id), ['attention', 'pinned', 'inbox'], 'ander account ongewijzigd');
   assert.equal((await free.put('/api/me/preferences', { dashboard: { widgets: [{ id: 'tasks' }, { id: 'tasks' }] } })).status, 400, 'geen dubbele blokken');
   assert.equal((await free.put('/api/me/preferences', { dashboard: null })).status, 200, 'standaard herstellen');
 });

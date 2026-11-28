@@ -89,17 +89,18 @@ const mp4 = (name, size = '1920x1080', sec = 6, pat = 'testsrc2') => {
   await page.goto(`${BASE}/`);
   await page.waitForSelector('.dash-card');
   const titles = await page.$$eval('.dash-card h2', (els) => els.map((e) => e.textContent));
-  check('standaarddashboard: vier rustige blokken — Aandacht nodig, Vastgezet, Inbox, Bij de klant', JSON.stringify(titles) === JSON.stringify(['Aandacht nodig', 'Vastgezet', 'Inbox', 'Bij de klant']), titles.join(', '));
+  // 0.12.0: “Bij de klant” zit nu in “Aandacht nodig” (één overzicht over alle klanten).
+  check('standaarddashboard: drie blokken — Aandacht nodig, Vastgezet, Inbox', JSON.stringify(titles) === JSON.stringify(['Aandacht nodig', 'Vastgezet', 'Inbox']), titles.join(', '));
   check('geen bewerkknoppen buiten de aanpasmodus', !(await page.isVisible('.dash-grip')) && !(await page.isVisible('.dash-tools')));
   await shot(page, '51-dashboard');
   await page.click('button:has-text("Dashboard aanpassen")');
   check('aanpasmodus: grepen en knoppen zichtbaar', await page.isVisible('.dash-grip') && await page.isVisible('.dash-add button:has-text("Opslag")'));
   await page.click('.dash-add button:has-text("Opslag")');
   await page.waitForSelector('.dash-card[data-widget="storage"] .progress');
-  await page.click('.dash-card[data-widget="inbox"] button:has-text("Breed")');
+  await page.click('.dash-card[data-widget="inbox"] button:has-text("Smal")');
   await page.click('.dash-card[data-widget="inbox"] button[aria-label="Inbox omhoog"]');
-  await page.click('.dash-card[data-widget="waiting"] button:has-text("Verbergen")');
-  await page.waitForFunction(() => !document.querySelector('.dash-card[data-widget="waiting"]'));
+  await page.click('.dash-card[data-widget="pinned"] button:has-text("Verbergen")');
+  await page.waitForFunction(() => !document.querySelector('.dash-card[data-widget="pinned"]'));
   // Verplaatsen met het toetsenbord via de greep
   await page.focus('.dash-card[data-widget="storage"] .dash-grip');
   await page.keyboard.press('ArrowUp');
@@ -109,7 +110,7 @@ const mp4 = (name, size = '1920x1080', sec = 6, pat = 'testsrc2') => {
   await page.reload();
   await page.waitForSelector('.dash-card');
   const after = await page.$$eval('.dash-card', (els) => els.map((e) => `${e.dataset.widget}:${e.classList.contains('is-wide') ? 'breed' : 'normaal'}`));
-  check('dashboard: toevoegen, verbergen, verplaatsen (muis en toetsenbord) en formaat blijven bewaard', JSON.stringify(after) === JSON.stringify(['attention:breed', 'inbox:breed', 'storage:normaal', 'pinned:breed']), after.join(', '));
+  check('dashboard: toevoegen, verbergen, verplaatsen (muis en toetsenbord) en formaat blijven bewaard', JSON.stringify(after) === JSON.stringify(['attention:breed', 'storage:normaal', 'inbox:normaal']), after.join(', '));
 
   // Freelancer: eigen dashboard, geen beheerblokken en geen gegevens uit andere projecten
   const fctx = await browser.newContext(ctxOpts);
@@ -121,7 +122,7 @@ const mp4 = (name, size = '1920x1080', sec = 6, pat = 'testsrc2') => {
   await f.click('button[type=submit]');
   await f.waitForSelector('.dash-card');
   const ftitles = await f.$$eval('.dash-card h2', (els) => els.map((e) => e.textContent));
-  check('freelancer: eigen standaarddashboard (indeling beheerder niet overgenomen)', ftitles.length === 4 && ftitles[3] === 'Bij de klant', ftitles.join(', '));
+  check('freelancer: eigen standaarddashboard (indeling beheerder niet overgenomen)', ftitles.length === 3 && ftitles[2] === 'Inbox', ftitles.join(', '));
   check('freelancer: niets uit een ander project op het dashboard', !(await f.textContent('.dash-grid')).includes('Geheim'));
   await f.click('button:has-text("Dashboard aanpassen")');
   const fAdd = await f.$$eval('.dash-add button', (els) => els.map((e) => e.textContent));

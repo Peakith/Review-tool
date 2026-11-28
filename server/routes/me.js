@@ -13,7 +13,7 @@ const { TYPES: ACTIVITY_TYPES } = require('../activity');
 
 // Dashboardblokken. need: 'publish' = alleen projecten waar je mag publiceren/delen; 'admin' = beheerder.
 const WIDGETS = {
-  attention: { title: 'Aandacht nodig', description: 'Ontvangen feedback, versies die klaarstaan om te delen en je open taken.' },
+  attention: { title: 'Aandacht nodig', description: 'Alle video’s over alle klanten die nog aandacht nodig hebben: feedback binnen, klaar om te delen, goedgekeurd maar nog niet vrijgegeven, en wat bij de klant ligt.' },
   pinned: { title: 'Vastgezet', description: 'Projecten die je zelf hebt vastgezet.' },
   inbox: { title: 'Inbox', description: 'Je nieuwste ongelezen meldingen.' },
   tasks: { title: 'Mijn taken', description: 'Feedbacktaken die aan jou zijn toegewezen.' },
@@ -27,7 +27,7 @@ const WIDGETS = {
 // Bouwronde 7: standaard eerst wat aandacht vraagt, dan vastgezette projecten, inbox en wat bij de klant ligt.
 const DEFAULT_LAYOUT = [
   { id: 'attention', size: 'wide' }, { id: 'pinned', size: 'wide' },
-  { id: 'inbox', size: 'normal' }, { id: 'waiting', size: 'normal' },
+  { id: 'inbox', size: 'wide' },
 ];
 const SIZES = ['normal', 'wide'];
 
@@ -95,18 +95,29 @@ function meRoutes(router, db, config, { access, storage, feedbackItems, notifier
   const { coverDto, pinnedSet } = require('../covers');
   const widgetData = {
     // Wat het team nu kan oppakken: feedback binnen, klaar om te delen, eigen open taken.
+    /**
+     * Eén overzicht over alle klanten: per video (nieuwste versie) wat nog aandacht nodig heeft.
+     * Feedback binnen, klaar om te delen en goedgekeurd-nog-vrijgeven alleen voor wie mag publiceren;
+     * opgeleverde video's en concepten (team is bezig) staan er niet in.
+     */
     attention(user, ids) {
       const levels = access.projectIdsFor(user);
       const mayPublish = (pid) => !levels || atLeast(levels.get(pid), 'publish');
-      const latest = db.prepare(`SELECT ver.*, v.title AS video_title, v.id AS video_id, p.id AS project_id, p.name AS project_name
+      const latest = db.prepare(`SELECT ver.*, v.title AS video_title, v.id AS video_id, p.id AS project_id, p.name AS project_name,
+          COALESCE(c.name, p.client_name) AS client_name, r.deadline_at
         FROM versions ver JOIN videos v ON v.id = ver.video_id JOIN projects p ON p.id = v.project_id
+        LEFT JOIN clients c ON c.id = p.client_id LEFT JOIN review_rounds r ON r.id = ver.round_id
         WHERE ver.trashed_at IS NULL AND v.trashed_at IS NULL AND v.archived_at IS NULL AND p.trashed_at IS NULL AND p.archived_at IS NULL
-          AND ver.status IN ('changes_requested', 'ready_for_review') AND ${inList('p.id', ids)}
+          AND ver.status IN ('changes_requested', 'ready_for_review', 'in_review', 'approved') AND ${inList('p.id', ids)}
           AND ver.number = (SELECT MAX(x.number) FROM versions x WHERE x.video_id = v.id AND x.trashed_at IS NULL)
-        ORDER BY ver.status = 'changes_requested' DESC, COALESCE(ver.shared_at, ver.created_at) DESC LIMIT 12`).all(...(ids || []));
-      const items = latest.filter((v) => v.status === 'changes_requested' || mayPublish(v.project_id)).slice(0, 8).map((v) => ({
-        kind: v.status, projectId: v.project_id, projectName: v.project_name, videoId: v.video_id, videoTitle: v.video_title, versionId: v.id, versionNumber: v.number,
-        label: v.status === 'changes_requested' ? 'Feedback ontvangen' : 'Klaar om te delen', href: `/video/${v.video_id}?v=${v.id}`,
+          AND NOT EXISTS (SELECT 1 FROM deliveries d WHERE d.video_id = v.id AND d.version_id = ver.id AND d.withdrawn_at IS NULL)
+        ORDER BY COALESCE(ver.shared_at, ver.created_at)`).all(...(ids || []));
+      const GROUP = { changes_requested: 'feedback', ready_for_review: 'ready', approved: 'approved', in_review: 'client' };
+      const items = latest.filter((v) => v.status === 'changes_requested' || v.status === 'in_review' || mayPublish(v.project_id)).map((v) => ({
+        group: GROUP[v.status], kind: v.status, projectId: v.project_id, projectName: v.project_name, clientName: v.client_name || '',
+        videoId: v.video_id, videoTitle: v.video_title, versionId: v.id, versionNumber: v.number, href: `/video/${v.video_id}?v=${v.id}`,
+        deadline: v.status === 'in_review' ? v.deadline_at : null,
+        pending: v.status === 'in_review' ? db.prepare("SELECT COUNT(*) AS n FROM comments WHERE version_id = ? AND author_type != 'team' AND parent_id IS NULL AND round_id IS NULL").get(v.id).n : 0,
       }));
       const tasks = feedbackItems({ projectIds: ids, filters: { assignee: 'me', status: 'active' }, userId: user.id });
       return { items, taskCount: tasks.length };

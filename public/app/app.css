@@ -1281,3 +1281,8 @@ dialog.palette { border: 1px solid var(--line-2); border-top: 1px solid var(--li
 .status-item-main { display: grid; min-width: 0; }
 @media (max-width: 760px) { .status-groups { grid-template-columns: minmax(0, 1fr); } }
 .earlier-feedback { margin: 8px 12px 0; }
+
+/* Dashboard › Aandacht nodig: één overzicht, per soort */
+.attn-groups { display: grid; gap: 14px; }
+.attn-group-title { display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--text-2); margin: 0 0 2px; }
+.attn-group-title .icon { --icon-size: 15px; color: var(--sel); }

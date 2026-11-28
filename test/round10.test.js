@@ -100,3 +100,45 @@ test('statusoverzicht per klant: wacht op klant, feedback binnen, goedgekeurd, o
   assert.equal(o[0].group, 'delivered');
   assert.equal(o[0].released, 1);
 });
+
+test('dashboard “Aandacht nodig”: één overzicht over alle klanten, alleen wat nog aandacht vraagt', async () => {
+  const { upload, addMember } = require('./helpers');
+  const f = makeVideo(srv.dataDir, 'c.mp4', 2);
+  const clientId = (await admin.post('/api/clients', { name: 'Klant Aandacht' })).data.id;
+  const projectId = (await admin.post('/api/projects', { name: 'Project Aandacht' })).data.id;
+  await admin.put(`/api/projects/${projectId}/client`, { clientId });
+  const add = async (title) => (await admin.post(`/api/projects/${projectId}/videos`, { uploadId: await upload(admin, f, { projectId }), title })).data;
+  const share = async (v) => { await admin.post(`/api/versions/${v.versionId}/ready`); await admin.post(`/api/versions/${v.versionId}/share`, { requestId: rid() }); };
+  const tokenOf = async (v) => (await admin.get(`/api/videos/${v.videoId}`)).data.links.find((l) => l.role === 'reviewer').url.split('/').pop();
+  const wait = await add('A-wacht'); await share(wait);
+  const fb = await add('A-feedback'); await share(fb);
+  const ready = await add('A-klaar'); await admin.post(`/api/versions/${ready.versionId}/ready`);
+  await add('A-concept');
+  const appr = await add('A-goedgekeurd'); await share(appr);
+  const done = await add('A-opgeleverd'); await share(done);
+  const g = client(srv.base);
+  await g.post(`/api/review/${await tokenOf(wait)}/versions/${wait.versionId}/comments`, { body: 'x', timecode: 1, authorName: 'Eva', requestId: rid() }, key);
+  const tfb = await tokenOf(fb);
+  await g.post(`/api/review/${tfb}/versions/${fb.versionId}/comments`, { body: 'y', timecode: 1, authorName: 'Eva', requestId: rid() }, key);
+  await g.post(`/api/review/${tfb}/versions/${fb.versionId}/feedback`, { authorName: 'Eva', requestId: rid() }, key);
+  for (const v of [appr, done]) {
+    await admin.patch(`/api/videos/${v.videoId}`, { approverName: 'Joris', approverEmail: 'joris@klant.nl' });
+    const ap = (await admin.post(`/api/videos/${v.videoId}/links`, { role: 'approver' })).data.url.split('/').pop();
+    await g.post(`/api/review/${ap}/versions/${v.versionId}/approve`, { confirm: true, versionNumber: 1, requestId: rid() }, key);
+  }
+  await admin.post(`/api/projects/${projectId}/deliveries`, { items: [{ versionId: done.versionId }], confirm: true, requestId: rid() });
+  const items = (await admin.get('/api/dashboard')).data.data.attention.items.filter((i) => i.projectId === projectId);
+  const byTitle = Object.fromEntries(items.map((i) => [i.videoTitle, i]));
+  assert.deepEqual(Object.keys(byTitle).sort(), ['A-feedback', 'A-goedgekeurd', 'A-klaar', 'A-wacht'], 'geen concept, niets dat al is opgeleverd');
+  assert.equal(byTitle['A-wacht'].group, 'client');
+  assert.equal(byTitle['A-wacht'].pending, 1);
+  assert.equal(byTitle['A-feedback'].group, 'feedback');
+  assert.equal(byTitle['A-klaar'].group, 'ready');
+  assert.equal(byTitle['A-goedgekeurd'].group, 'approved');
+  assert.equal(byTitle['A-wacht'].clientName, 'Klant Aandacht');
+  // Meekijker: geen "klaar om te delen" of "nog vrijgeven" (geen publicatierecht); ander project: niets.
+  const { client: kees } = await addMember(srv, admin, { email: 'kees@ronde10.nl', name: 'Kees', projects: [{ projectId, role: 'meekijker' }] });
+  const kItems = (await kees.get('/api/dashboard')).data.data.attention.items;
+  assert.deepEqual(kItems.map((i) => i.group).sort(), ['client', 'feedback']);
+  assert.ok(kItems.every((i) => i.projectId === projectId));
+});

@@ -145,13 +145,31 @@ function pinnedCard(p) {
       h('span', { class: 'small muted truncate' }, [p.clientName, plural(p.videoCount, 'video', 'video’s')].filter(Boolean).join(' · '))));
 }
 
+const ATTN_GROUPS = [
+  ['feedback', 'Feedback binnen', 'chat'],
+  ['ready', 'Klaar om te delen', 'send'],
+  ['approved', 'Goedgekeurd, nog vrijgeven', 'package'],
+  ['client', 'Wacht op klant', 'eye'],
+];
+
 const RENDER = {
   // Wat het team nu kan oppakken; de belangrijkste acties staan bovenaan.
+  // Eén overzicht over alle klanten: alleen video's die nog aandacht nodig hebben, per soort.
   attention: (d) => [
-    d.items.length ? h('div', { class: 'dash-list' }, d.items.map((v) => h('a', { class: `dash-row dash-attn is-${v.kind}`, href: v.href, 'data-nav': true },
-      h('span', { class: 'dash-attn-icon', 'aria-hidden': 'true' }, icon(v.kind === 'changes_requested' ? 'chat' : 'send')),
-      h('div', { class: 'dash-row-main' }, h('div', { class: 'truncate' }, h('strong', {}, v.label), ` · ${v.videoTitle} · versie ${v.versionNumber}`), h('div', { class: 'small muted truncate' }, v.projectName)),
-      h('span', { class: 'dash-row-side small' }, 'Openen', icon('chevronRight'))))) : empty('Niets dat nu op je wacht. Nieuwe klantfeedback en versies die klaarstaan om te delen verschijnen hier.'),
+    d.items.length ? h('div', { class: 'attn-groups' }, ATTN_GROUPS.map(([key, label, ic]) => {
+      const list = d.items.filter((v) => v.group === key);
+      if (!list.length) return null;
+      return h('div', { class: `attn-group is-${key}` },
+        h('h3', { class: 'attn-group-title' }, icon(ic), label, h('span', { class: 'seg-count' }, list.length)),
+        h('div', { class: 'dash-list' }, list.map((v) => h('a', { class: `dash-row dash-attn is-${v.kind}`, href: v.href, 'data-nav': true },
+          h('div', { class: 'dash-row-main' },
+            h('div', { class: 'truncate', title: v.videoTitle }, h('strong', {}, v.videoTitle), ` · versie ${v.versionNumber}`),
+            h('div', { class: 'small muted truncate' }, [v.clientName, v.projectName].filter(Boolean).join(' · '))),
+          h('span', { class: 'dash-row-side small' }, [
+            v.pending ? `${plural(v.pending, 'reactie', 'reacties')} nog niet ingeleverd` : null,
+            v.deadline ? h('span', { class: isPast(v.deadline) ? 'warn-text' : '' }, `vóór ${formatDeadline(v.deadline)}`) : null,
+          ].filter(Boolean).flatMap((x, i) => (i ? [' · ', x] : [x])))))));
+    })) : empty('Niets dat nu aandacht nodig heeft.'),
     d.taskCount ? more('/taken', `Mijn open taken (${d.taskCount})`) : null,
   ],
   pinned: (d) => (d.items.length ? h('div', { class: 'dash-pins' }, d.items.map(pinnedCard))

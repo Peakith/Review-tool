@@ -44,7 +44,7 @@ function userPrefs(db, userId) {
 }
 const wants = (db, userId, type) => userPrefs(db, userId)[TYPES[type].pref] !== false;
 
-function createNotifier(db, access) {
+function createNotifier(db, access, { mailer = null, publicUrl = '' } = {}) {
   const userOf = (id) => {
     const u = db.prepare('SELECT id, role, disabled_at FROM users WHERE id = ?').get(id);
     return u && !u.disabled_at ? { id: u.id, role: u.role, isAdmin: u.role === 'admin', isFreelancer: u.role === 'freelancer' } : null;
@@ -153,7 +153,33 @@ function createNotifier(db, access) {
     }
     // Wie in een gesprek schrijft, volgt het (tenzij bewust uitgezet).
     if (actorUserId) setFollow(actorUserId, 'comment', c.parent_id || c.id, true, { auto: true });
+    if (c.parent_id && c.author_type === 'team' && !c.internal) mailClient(c, ctx);
     return n;
+  }
+
+  /**
+   * Zichtbaar antwoord van het team op een klantreactie: mail naar de klant die het gesprek begon,
+   * als die een e-mailadres gaf en SMTP is ingesteld. Interne antwoorden worden nooit gemaild.
+   * Mislukt de mail, dan blijft de reactie gewoon staan (alleen een regel in het logboek).
+   */
+  function mailClient(c, ctx) {
+    if (!mailer) return;
+    const root = db.prepare('SELECT * FROM comments WHERE id = ?').get(c.parent_id);
+    if (!root || root.author_type === 'team' || root.internal || !root.author_email) return;
+    const { clientLanguage } = require('./clientportal');
+    const { studioName } = require('./client');
+    const project = db.prepare('SELECT * FROM projects WHERE id = ?').get(ctx.projectId);
+    const en = clientLanguage(db, project) === 'en';
+    const studio = studioName(db);
+    const link = db.prepare('SELECT token FROM share_links WHERE id = ? AND revoked_at IS NULL').get(root.share_link_id);
+    const url = publicUrl && link ? `${publicUrl}/r/${link.token}` : null;
+    const quote = (t) => String(t || '').split('\n').map((l) => `> ${l}`).join('\n');
+    const text = en
+      ? [`Hi ${root.author_name},`, '', `${studio} replied to your feedback on “${ctx.title}” (version ${ctx.number}).`, '', 'Your comment:', quote(root.body), '', `Reply from ${c.author_name}:`, quote(c.body), url ? `\nView it here: ${url}` : '', '', `— ${studio}`]
+      : [`Hoi ${root.author_name},`, '', `${studio} heeft gereageerd op je feedback bij “${ctx.title}” (versie ${ctx.number}).`, '', 'Jouw reactie:', quote(root.body), '', `Antwoord van ${c.author_name}:`, quote(c.body), url ? `\nBekijk het hier: ${url}` : '', '', `— ${studio}`];
+    Promise.resolve()
+      .then(() => mailer.send({ to: root.author_email, subject: en ? `${studio} replied to your feedback on ${ctx.title}` : `${studio} heeft gereageerd op je feedback bij ${ctx.title}`, text: text.join('\n') }))
+      .catch((err) => console.error('E-mail aan klant versturen mislukt:', err.message));
   }
 
   function feedbackSent({ roundId }) {
@@ -161,7 +187,7 @@ function createNotifier(db, access) {
     const ctx = ctxOfVersion(r.version_id);
     return send({
       type: 'feedback', recipients: projectFollowers(ctx.projectId), actorLabel: r.reviewer_name, projectId: ctx.projectId, videoId: ctx.videoId, versionId: ctx.versionId,
-      title: `${r.reviewer_name} stuurde feedback op ${ctx.title} (versie ${ctx.number})`,
+      title: `${r.reviewer_name} leverde alle feedback in op ${ctx.title} (versie ${ctx.number})`,
       body: `${r.comment_count} reactie(s)${r.message ? ` · ${snippet(r.message)}` : ''}`, key: `feedback:${r.id}`,
     });
   }

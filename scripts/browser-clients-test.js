@@ -164,7 +164,8 @@ const mp4 = (name, size = '1280x720', sec = 4) => {
   await c.waitForSelector('.comment:has-text("Logo iets groter graag")');
   await c.click('.r-nav-link.is-next');
   await c.waitForSelector('dialog[open]');
-  check('geplaatst maar niet verstuurd: waarschuwing over “Send feedback”', /1 comment has not been sent as feedback yet/.test(await c.textContent('dialog[open]')));
+  // 0.10.0: reacties zijn direct bewaard en zichtbaar; de melding herinnert aan “All feedback submitted”.
+  check('geplaatst maar niet ingeleverd: herinnering aan “All feedback submitted”', /already visible to the team[\s\S]*All feedback submitted/.test(await c.textContent('dialog[open]')));
   await c.click('dialog[open] button:has-text("Leave anyway")');
   await c.waitForSelector('h1:has-text("Reel 9:16")');
   check('“Toch verlaten”: volgende video geopend', /Video 2 of 2/.test(await c.textContent('.r-nav')));

@@ -322,6 +322,24 @@ brew install node ffmpeg
 - Zonder tekeningen gaat de iPhone direct naar de ingebouwde schermvullende weergave, zoals voorheen.
 - Dit is getest met een nagebootste iPhone-omgeving in Chrome, **niet op een echte iPhone**.
 
+## Bouwronde 9 (0.10.0): logo, feedback inleveren, e-mail, 4K en eigen thumbnails
+
+- **Logo Studio Brutaal** meegeleverd: in de bovenbalk (team en freelancer) en op de klantpagina's van
+  projecten met het merk Studio Brutaal. Een eigen upload onder **Instellingen › Merken** gaat voor.
+- **Feedback direct zichtbaar**: klantreacties worden meteen bewaard en staan direct in de werkplek én in
+  **Project › Feedback** (met “Nog niet ingeleverd”), ook als de klant de pagina sluit. De knop onderaan
+  heet nu **Alle feedback ingeleverd**; pas dan krijgt het team een melding (“… leverde alle feedback in”).
+- **Uitleg “Zo werkt het”** in de klantreview staat altijd ingeklapt; de klant klapt hem zelf open.
+- **E-mail bij een antwoord**: klanten kunnen (optioneel) hun e-mailadres invullen. Antwoordt het team
+  zichtbaar op hun reactie, dan krijgen ze een mail met hun reactie en het antwoord. Interne antwoorden
+  worden nooit gemaild. Werkt alleen als SMTP is ingesteld (zie *Instellingen*); de persoonlijke link
+  gebruikt het adres van de akkoordgever.
+- **4K**: Auto speelt de hoogste kwaliteit (ook in Safari, dat anders zelf vaak 1080p kiest). Brede
+  4K-exports (bijv. 3840×1600) krijgen nu ook een 4K-afspeelversie; bestaande video's worden bij de
+  eerste start op de achtergrond aangevuld. 4K bestaat alleen als de bron 4K is.
+- **Eigen thumbnail**: werkplek › **Info › Thumbnail › Afbeelding uploaden…** (PNG, JPG of WebP tot
+  10 MB), naast “Huidig frame gebruiken” en “Automatisch”. Geldt per versie; het videobestand blijft gelijk.
+
 ## Bouwronde 8 (0.9.0): één vaste donkere stijl, rustiger, klantportaal eerst
 
 - **Altijd donker**: één nachtblauwe stijl voor team, klant en freelancer; de keuze Licht/Donker/Systeem
@@ -524,7 +542,7 @@ Een nieuwe installatie zonder accounts vraagt om een **installatiecode**. Zo kan
 ### Tests
 Alle tests gebruiken eigen, tijdelijke mappen en raken je echte gegevens in `~/Studio Review` niet aan.
 ```bash
-npm test                                                   # 189 servertests (vereist ffmpeg en unzip)
+npm test                                                   # 194 servertests (vereist ffmpeg en unzip)
 CHROME_PATH=/pad/naar/chrome npm run test:browser          # klant- en teamflow in een echte browser (52 controles)
 CHROME_PATH=/pad/naar/chrome npm run test:browser:beheer   # rollen, freelanceraccount, opslag, back-ups, prullenbak, archief (28)
 CHROME_PATH=/pad/naar/chrome npm run test:browser:portaal  # klantportaal (startpagina in vaste volgorde), merk, opleveringen, briefing, desktop + mobiel (52)
@@ -537,11 +555,11 @@ CHROME_PATH=/pad/naar/chrome npm run test:browser:klanten # klanten, klantportaa
 CHROME_PATH=/pad/naar/chrome npm run test:browser:inbox   # inbox, browsermeldingen (nagebootst), activiteitentijdlijn (24)
 CHROME_PATH=/pad/naar/chrome npm run test:browser:kwaliteit # kwaliteitskeuze met hls.js, vertraagd netwerk, 4K/staand, geen origineel (23)
 CHROME_PATH=/pad/naar/chrome npm run test:browser:ronde6  # ⌘K met toetsenbord en beperkte rechten, identieke uploads in de wachtrij, klantvraag, freelancer verloopt (24)
-CHROME_PATH=/pad/naar/chrome npm run test:browser:ronde8  # donker in bestaande browser/privévenster/licht systeem, klantoverzicht (veel/geen acties, afgerond, fout + opnieuw, traag netwerk, ontbrekende thumbnails), reviewer vs akkoordgever, feedback zonder herladen, freelancer ingetrokken, mobiel, toetsenbord (40)
+CHROME_PATH=/pad/naar/chrome npm run test:browser:ronde8  # donker in bestaande browser/privévenster/licht systeem, uitleg ingeklapt, e-mailveld, logo, eigen thumbnail, klantoverzicht (veel/geen acties, afgerond, fout + opnieuw, traag netwerk, ontbrekende thumbnails), reviewer vs akkoordgever, feedback zonder herladen, freelancer ingetrokken, mobiel, toetsenbord (44)
 CHROME_PATH=/pad/naar/chrome npm run test:browser:update-donker # 0.8.0 op Licht → update → gewoon verversen: donker, voorkeuren en sessie behouden (6)
 CHROME_PATH=/pad/naar/chrome npm run test:browser:ronde7  # voorvertoning wisselen (geen geluid op de achtergrond), omslag, vastzetten met twee accounts, freelancer verboden/verlopen, klantvolgorde, nieuwe versie, mobiele actiebalk (35)
-npm run test:upgrade                                       # bijwerken vanaf 0.8.0 met echte gegevens: dashboardindeling behouden, oude lichte voorkeur zonder effect, omslag en vastzetten in back-up/herstel (51); `-- 14d0aba` voor 0.7.0
-npm run test:offline-update                                # ZIP-update vanaf 0.8.0 met de echte startknop, zonder netwerk (Linux: unshare + python3) (11)
+npm run test:upgrade                                       # bijwerken vanaf 0.9.0 met echte gegevens: dashboardindeling behouden, oude lichte voorkeur zonder effect, omslag en vastzetten in back-up/herstel (51); `-- 5ae74b6` voor 0.8.0
+npm run test:offline-update                                # ZIP-update vanaf 0.9.0 met de echte startknop, zonder netwerk (Linux: unshare + python3) (11)
 ```
 - De servertests dekken onder meer:
   - rechten per niveau, ook voor media, thumbnails, reacties en uploads;
@@ -591,6 +609,11 @@ Zet instellingen in **`~/Studio Review/instellingen.env`**. Die blijft bij updat
 | `UPLOAD_CLEANUP_INTERVAL_MINUTES` | `60` | Hoe vaak de opruiming draait (ook direct bij het starten) |
 | `VARIANT_CONCURRENCY` | `1` | Hoeveel afspeelversies tegelijk worden gemaakt (1–4) |
 | `VARIANT_PRESET` | `veryfast` | Snelheid van het maken van afspeelversies (`ultrafast` … `medium`): sneller = grotere bestanden |
+| `SMTP_HOST` | (leeg = geen mail) | Mailserver voor e-mail aan klanten bij een antwoord van het team, bijv. `smtp.office365.com` of `smtp.gmail.com` |
+| `SMTP_PORT` | `587` | Poort van de mailserver (465 = direct versleuteld) |
+| `SMTP_USER` / `SMTP_PASS` | — | Inloggegevens van het mailaccount (bij Gmail/Google Workspace: een app-wachtwoord) |
+| `SMTP_SECURE` | `false` | Op `true` bij poort 465 |
+| `MAIL_FROM` | `SMTP_USER` | Afzender, bijv. `Studio Brutaal <review@studiobrutaal.nl>` |
 
 ### Lettertype in PDF-exports
 PDF's gebruiken het meegeleverde lettertype DejaVu Sans (`server/fonts/`, vrije licentie in `LICENSE-DejaVu.txt`), zodat €, ë, — en andere tekens overal goed staan. De PDF-bibliotheek `pdfkit` (MIT) wordt bij de eerste start automatisch geïnstalleerd.

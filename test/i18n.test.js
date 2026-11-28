@@ -23,8 +23,8 @@ const files = [
   ...['util.js', 'client.js', 'comments.js', 'composer.js', 'player.js', 'compare.js', 'annotate.js'].map((f) => path.join(root, 'shared', f)),
 ];
 // Teksten die via een variabele door tr() gaan (statussen, soorten, groepen, tekenhulpmiddelen).
-const DYNAMIC = ['Hoofdvideo', 'Teaser', 'Cutdown', 'Social', 'Overig', 'Klaar voor jouw review', 'Wacht op jou', 'Feedback verstuurd', 'Team past aan', 'Goedgekeurd',
-  'Tijdelijk gesloten', 'Gesloten', 'klaar voor review', 'feedback verstuurd', 'goedgekeurd', 'gesloten', 'Rood', 'Geel', 'Blauw', 'Wit', 'Pen', 'Pijl', 'Rechthoek',
+const DYNAMIC = ['Hoofdvideo', 'Teaser', 'Cutdown', 'Social', 'Overig', 'Klaar voor jouw review', 'Wacht op jou', 'Feedback ingeleverd', 'Team past aan', 'Goedgekeurd',
+  'Tijdelijk gesloten', 'Gesloten', 'klaar voor review', 'feedback ingeleverd', 'goedgekeurd', 'gesloten', 'Rood', 'Geel', 'Blauw', 'Wit', 'Pen', 'Pijl', 'Rechthoek',
   'Wacht op jouw review', 'Bekijk deze video’s, plaats je opmerkingen en verstuur je feedback.', 'Het team verwerkt je feedback. Je ziet hier de nieuwe versie zodra die klaarstaat.',
   'Afgerond of tijdelijk gesloten', 'Nog te bekijken, maar reageren is hier nu niet mogelijk.', 'Licht', 'Donker', 'Systeem'];
 

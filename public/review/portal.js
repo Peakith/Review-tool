@@ -125,7 +125,7 @@ function startSections(projects, { studio, personal, multi, questions = [], iden
 
   // 2. In behandeling
   if (busy.length) {
-    out.push(section('busy', tr('In behandeling'), tr('Je feedback is verstuurd. {studio} is aan zet; je hoeft nu niets te doen.', { studio }),
+    out.push(section('busy', tr('In behandeling'), tr('Je feedback is ingeleverd. {studio} is aan zet; je hoeft nu niets te doen.', { studio }),
       byProject(busy, projects, multi, (i) => statusRow(i, 'busy'))));
   }
 
@@ -415,7 +415,7 @@ function statusRow({ video: v }, kind = 'any') {
   const s = clientStatusOf(v.version.status);
   const approved = v.approval && !v.approval.revoked && v.version.status === 'approved';
   let line = null;
-  if (kind === 'busy') line = h('p', { class: 'p-card-meta' }, tr('Versie {n}', { n: v.version.number }), ' · ', tr('Je feedback is verstuurd'));
+  if (kind === 'busy') line = h('p', { class: 'p-card-meta' }, tr('Versie {n}', { n: v.version.number }), ' · ', tr('Je feedback is ingeleverd'));
   else if (approved) {
     line = h('p', { class: 'p-card-meta' }, tr('Versie {n}', { n: v.version.number }), ' · ', tr('goedgekeurd door {name} op {date}', { name: v.approval.name, date: formatDateZone(v.approval.at) }));
   } else line = h('p', { class: 'p-card-meta' }, [tr('Versie {n}', { n: v.version.number }), metaLine(v.meta)].filter(Boolean).join(' · '));

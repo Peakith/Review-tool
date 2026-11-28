@@ -1,6 +1,6 @@
 {
   "name": "review-tool",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "private": true,
   "description": "Videoreviewplatform voor filmagency: delen, feedback, versies en goedkeuring.",
   "main": "server/index.js",
@@ -36,6 +36,9 @@
     "verplaats-opslag": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env scripts/move-storage.js",
     "launch": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env scripts/launcher.js",
     "stop": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env scripts/stop.js"
+  },
+  "optionalDependencies": {
+    "nodemailer": "^6.10.1"
   },
   "dependencies": {
     "express": "^4.22.3",

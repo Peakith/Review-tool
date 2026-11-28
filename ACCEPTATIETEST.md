@@ -214,6 +214,20 @@ Safari, niet op jouw Mac en niet op een echte telefoon.
 | 120 | Maak het klantvenster smal (zoals een telefoon) en open een video. | Speler bovenaan, reacties eronder; de actiebalk onderaan dekt niets af en verdwijnt zolang je typt. | ☐ |
 | 121 | Log in als freelancer, open een project, en trek als beheerder de toegang in (Personen › ⋯). Ververs bij de freelancer. | Een duidelijke melding; het project staat niet meer op de startpagina en niet meer in de inbox. | ☐ |
 
+## O. Korte Mac-test 0.10.0 (± 15 min)
+Na de update (zie [UPDATEN.md](UPDATEN.md)), met de aparte testgegevensmap. Getest met Chrome op Linux;
+**niet** in Safari, niet op jouw Mac, niet op een echte telefoon en **niet** met een echte mailserver.
+
+| # | Doe | Verwacht | ✓ |
+|---|---|---|---|
+| 122 | Kijk naar de bovenbalk; open een klantportaal van een project met merk Studio Brutaal. | Het gele Studio Brutaal-logo linksboven, ook bij de klant. | ☐ |
+| 123 | Open als klant een video. | “Zo werkt het” is ingeklapt; je kunt hem zelf openklappen. Onder je naam een veld **Je e-mailadres (optioneel)**. | ☐ |
+| 124 | Plaats als klant een reactie en sluit het tabblad **zonder** op de knop te drukken. Open als team **Project › Feedback**. | De reactie staat er, met “Nog niet ingeleverd”. | ☐ |
+| 125 | Open als klant de video opnieuw en klik **Alle feedback ingeleverd** › **Ja, alles ingeleverd**. | Korte bevestiging. Het team krijgt in de inbox “… leverde alle feedback in op …”. | ☐ |
+| 126 | (Alleen met SMTP in `instellingen.env`.) Vul als klant een e-mailadres in, plaats een reactie, en antwoord als team **zichtbaar voor klant**. Antwoord ook één keer **intern**. | Eén mail met de reactie en het zichtbare antwoord; geen mail voor het interne antwoord. | ☐ |
+| 127 | Upload een 4K-video (3840×2160) en wacht tot de afspeelversies klaar zijn (Info › Afspeelversies). Speel af in Safari én Chrome op **Auto**. | Het tandwiel toont “Auto · 4K”. *In Safari niet door ons getest.* | ☐ |
+| 128 | Werkplek › **Info › Thumbnail › Afbeelding uploaden…** en kies een JPG of PNG. | De thumbnail verandert (ook in het projectoverzicht en bij de klant); “Automatisch” zet hem terug. | ☐ |
+
 ## Handmatige browsertestlijst
 Automatisch getest (`npm run test:browser`, zie de PR): **Chrome 141 desktop (Linux, headless)** en **Chrome 141 met Pixel 7-emulatie**. Al het andere moet nog met de hand. Voer per browser minstens stappen 8–11, 13, 19–20 en 7 uit.
 

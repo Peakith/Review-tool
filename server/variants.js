@@ -10,9 +10,11 @@ const { HttpError } = require('./status');
 /**
  * Afspeelversies (kwaliteiten) per videoversie.
  *
- * - Alleen niveaus die de bron echt heeft: 4K (2160), 1440p, 1080p en 720p, gemeten aan de korte zijde
- *   van het beeld zoals het wordt getoond (rotatie en niet-vierkante pixels meegerekend). Een bron
- *   kleiner dan 720p krijgt één versie op eigen formaat.
+ * - Alleen niveaus die de bron echt heeft: 4K (2160), 1440p, 1080p en 720p. Het niveau van een bron is
+ *   het grootste van de korte zijde en de lange zijde × 9/16, zodat ook een brede 4K-export (bijv.
+ *   3840×1600) een 4K-versie krijgt. Elk niveau past in een 16:9-kader (4K: 3840×2160) zonder
+ *   bijsnijden of vergroten. Rotatie en niet-vierkante pixels tellen mee. Een bron kleiner dan 720p
+ *   krijgt één versie op eigen formaat.
  * - Volgorde: eerst 720p (of het enige niveau), zodat afspelen snel kan; daarna de hogere niveaus.
  * - H.264 (High) + AAC stereo 48 kHz in fragmented MP4, als HLS-afspeellijst met één bestand per
  *   kwaliteit. Sleutelbeelden elke 2 seconden, zodat wisselen van kwaliteit naadloos kan.
@@ -32,7 +34,10 @@ const AUTO_RETRIES = 1;
 
 const keysFor = (stored, level) => ({ media: `${stored}.v${level}.m4s`, playlist: `${stored}.v${level}.m3u8` });
 
-/** Welke niveaus maken we voor een bron met deze korte zijde? (oplopend: eerst het snelste) */
+/** Niveau van een bron: korte zijde, of lange zijde × 9/16 als dat groter is (brede formaten). */
+const levelBase = (info) => Math.max(info.short, Math.round(Math.max(info.width, info.height) * 9 / 16));
+
+/** Welke niveaus maken we voor een bron met dit niveau? (oplopend: eerst het snelste) */
 function planLevels(short) {
   const fit = LEVELS.filter((l) => l <= short + 8);
   if (!fit.length) return [Math.max(2, short - (short % 2))];
@@ -124,6 +129,15 @@ function createVariants({ db, config, storage }) {
     const missing = db.prepare(`SELECT ver.id FROM versions ver WHERE ver.trashed_at IS NULL
       AND NOT EXISTS (SELECT 1 FROM media_jobs j WHERE j.version_id = ver.id)`).all();
     for (const r of missing) db.prepare("INSERT OR IGNORE INTO media_jobs (version_id, status, created_at, updated_at) VALUES (?, 'queued', ?, ?)").run(r.id, now(), now());
+    // Bestaande afspeelversies aanvullen als er nu een hoger niveau bij hoort (bijv. 4K voor brede 4K-bronnen);
+    // klaarstaande niveaus worden niet opnieuw gemaakt.
+    for (const j of db.prepare("SELECT version_id, source_info FROM media_jobs WHERE status = 'done' AND source_info IS NOT NULL").all()) {
+      let info = null;
+      try { info = JSON.parse(j.source_info); } catch { continue; }
+      if (!info?.width) continue;
+      const have = new Set(variantsOf(j.version_id).map((v) => v.level));
+      if (planLevels(levelBase(info)).some((l) => !have.has(l))) db.prepare("UPDATE media_jobs SET status = 'queued', updated_at = ? WHERE version_id = ?").run(now(), j.version_id);
+    }
     setImmediate(pump);
     return missing.length;
   }
@@ -158,7 +172,7 @@ function createVariants({ db, config, storage }) {
       if (!t.ffmpeg || !t.ffprobe) throw Object.assign(new Error('ffmpeg ontbreekt op deze computer; afspeelversies kunnen niet worden gemaakt.'), { final: true });
       const src = storage.localPath(ver.stored_name);
       const info = await probeSource(src, t.ffprobe);
-      const levels = planLevels(info.short);
+      const levels = planLevels(levelBase(info));
       update(versionId, { levels: JSON.stringify(levels), source_info: JSON.stringify(info) });
       const done = new Set(variantsOf(versionId).map((v) => v.level));
       for (let i = 0; i < levels.length; i++) {
@@ -197,8 +211,10 @@ function createVariants({ db, config, storage }) {
     const tmpMedia = path.join(tmpDir, `${tmpTag}.m4s`);
     const tmpList = path.join(tmpDir, `${tmpTag}.m3u8`);
     const landscape = info.width >= info.height;
-    // Niet-vierkante pixels eerst rechtzetten, daarna de korte zijde op het niveau (even afmetingen).
-    const vf = [info.sar !== 1 ? 'scale=trunc(iw*sar/2)*2:ih,setsar=1' : null, landscape ? `scale=-2:${level}` : `scale=${level}:-2`, 'setsar=1'].filter(Boolean).join(',');
+    // Niet-vierkante pixels eerst rechtzetten, daarna passend in het 16:9-kader van het niveau (even afmetingen).
+    const long = Math.round(level * 16 / 9 / 2) * 2;
+    const [bw, bh] = landscape ? [long, level] : [level, long];
+    const vf = [info.sar !== 1 ? 'scale=trunc(iw*sar/2)*2:ih,setsar=1' : null, `scale=w=${bw}:h=${bh}:force_original_aspect_ratio=decrease:force_divisible_by=2`, 'setsar=1'].filter(Boolean).join(',');
     const rate = maxrateFor(level);
     const args = ['-y', '-v', 'error', '-nostdin', '-i', storage.localPath(ver.stored_name),
       '-map', '0:v:0', ...(info.hasAudio ? ['-map', '0:a:0'] : []),
@@ -333,4 +349,4 @@ function hlsRoutes(router, prefix, { db, storage, versionOf }) {
   });
 }
 
-module.exports = { createVariants, hlsRoutes, playbackInfo, masterPlaylist, planLevels, probeSource, keysFor, label, LEVELS };
+module.exports = { createVariants, hlsRoutes, playbackInfo, masterPlaylist, planLevels, levelBase, probeSource, keysFor, label, LEVELS };

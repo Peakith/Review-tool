@@ -130,9 +130,9 @@ function mp4(name, { size = '1920x1080', seconds = 12, freq = 440, pattern = 'te
       await cp.click('.composer button[type=submit]');
       await cp.waitForSelector(`.comment:has-text("${body}")`);
     }
-    await cp.click('.r-actions button:has-text("Feedback versturen")');
-    await cp.click('dialog button:has-text("Feedback versturen")');
-    await cp.waitForSelector('.notice-ok:has-text("Je feedback is verstuurd")');
+    await cp.click('.r-actions button:has-text("Alle feedback ingeleverd")');
+    await cp.click('dialog button:has-text("Ja, alles ingeleverd")');
+    await cp.waitForSelector('.notice-ok:has-text("Je feedback is ingeleverd")');
 
     // ---------- Team: taak maken, ook na een verbindingsfout ----------
     await page.goto(`${BASE}/video/${main.videoId}`);
@@ -141,7 +141,8 @@ function mp4(name, { size = '1920x1080', seconds = 12, freq = 440, pattern = 'te
     await page.waitForSelector('dialog .task-quote');
     await page.selectOption('dialog select[aria-label="Verantwoordelijke"]', { label: 'Edith Editor' });
     await page.selectOption('dialog select[aria-label="Prioriteit"]', 'high');
-    await page.fill('dialog input[type=date]', '2026-11-05');
+    // Deadline over 30 dagen (een vaste datum raakt na verloop van tijd "verlopen").
+    await page.fill('dialog input[type=date]', new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10));
     await page.fill('dialog textarea', 'Nieuw logo staat in de map Assets/2026');
     let failOnce = true;
     await page.route('**/api/comments/*/task', (route) => { if (failOnce) { failOnce = false; return route.abort(); } return route.continue(); });

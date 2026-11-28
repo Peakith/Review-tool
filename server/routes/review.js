@@ -91,6 +91,17 @@ function reviewRoutes(router, db, config, { storage, notifier, variants }) {
    * gebruikt die opnieuw bij een herhaalpoging. Een herhaald verzoek wordt dan
    * herkend en verandert niets meer aan de status.
    */
+  /**
+   * E-mailadres voor een mail bij een antwoord van het team: van de persoonlijke link als die er is,
+   * anders optioneel door de klant zelf ingevuld. Ongeldig of leeg = geen mail.
+   */
+  const reviewerEmail = (req) => {
+    const fromLink = req.link.role === 'approver' ? req.link.approver_email
+      : req.link.client_link_id ? db.prepare('SELECT approver_email FROM client_links WHERE id = ?').get(req.link.client_link_id)?.approver_email : null;
+    const email = String(fromLink || req.body?.authorEmail || '').trim().toLowerCase().slice(0, 200);
+    return /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(email) ? email : null;
+  };
+
   const requestId = (req, required) => {
     const id = String(req.body?.requestId || '');
     if (/^[A-Za-z0-9_-]{8,64}$/.test(id)) return id;
@@ -152,9 +163,9 @@ function reviewRoutes(router, db, config, { storage, notifier, variants }) {
       if (annotation && timecode === null) throw new HttpError(400, 'Een tekening hoort bij een moment in de video.');
       if (!body && !annotation) throw new HttpError(400, 'Een reactie mag niet leeg zijn');
     }
-    const info = db.prepare(`INSERT INTO comments (version_id, parent_id, body, timecode, timecode_end, annotation, author_name, author_type, share_link_id, reviewer_key, request_id, created_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-      .run(ver.id, parentId, body.slice(0, 5000), timecode, timecodeEnd, annotation, who.name, who.type, req.link.id, key, reqId, now());
+    const info = db.prepare(`INSERT INTO comments (version_id, parent_id, body, timecode, timecode_end, annotation, author_name, author_type, share_link_id, reviewer_key, request_id, author_email, created_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+      .run(ver.id, parentId, body.slice(0, 5000), timecode, timecodeEnd, annotation, who.name, who.type, req.link.id, key, reqId, reviewerEmail(req), now());
     // Een klantantwoord in een gesprek: de teamleden die het gesprek volgen krijgen een melding.
     if (parentId) notifier.emit('commentPosted', { commentId: Number(info.lastInsertRowid) });
     res.status(201).json({ id: Number(info.lastInsertRowid) });

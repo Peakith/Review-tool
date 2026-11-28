@@ -73,7 +73,7 @@ function buildShell(root, logout) {
     h('a', { class: 'skip-link', href: '#main' }, 'Naar inhoud'),
     h('header', { class: 'topbar' },
       h('div', { class: 'topbar-inner' },
-        h('a', { href: '/', 'data-nav': true, class: 'brand-lockup' }, h('span', { class: 'brand-word' }, session.studio || 'Studio Review'), h('span', { class: 'brand-app' }, 'Studio Review')),
+        h('a', { href: '/', 'data-nav': true, class: 'brand-lockup' }, session.studioLogo ? h('img', { class: 'brand-logo-top', src: session.studioLogo, alt: session.studio || 'Studio Brutaal' }) : h('span', { class: 'brand-word' }, session.studio || 'Studio Review'), h('span', { class: 'brand-app' }, 'Studio Review')),
         menuBtn,
         h('div', { class: 'topbar-menu' },
           h('nav', { class: 'side-nav top-nav', 'aria-label': 'Hoofdmenu' },

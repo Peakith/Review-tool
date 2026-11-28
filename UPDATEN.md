@@ -5,6 +5,44 @@ Vanaf versie 0.2.0 staan programma en gegevens los van elkaar:
 - **Programma**: de uitgepakte map. Bij elke update komt er een nieuwe.
 - **Gegevens**: `~/Studio Review/` met daarin `gegevens/`, `backups/` en `instellingen.env`. Deze map blijft gewoon staan.
 
+## Van 0.9.0 naar 0.10.0 (bouwronde 9: logo, feedback inleveren, e-mail, 4K, eigen thumbnails)
+
+Alleen een nieuwe programmamap. Je gegevens in `~/Studio Review` (of je eigen `DATA_DIR`) blijven
+staan. Een gewone update maakt **geen** klantlinks ongeldig.
+
+1. **Maak eerst een back-up en controleer hem:** profielmenu › **Instellingen › Opslag & back-ups › Nu
+   back-up maken**. Wacht tot er “compleet en gecontroleerd” staat.
+2. **Stop de app:** `Stop Studio Review.command` in de map van 0.9.0.
+3. **Pak de nieuwe ZIP uit in een nieuwe map** (laat de oude staan).
+4. **Start bij voorkeur met internet:** dubbelklik `Start Studio Review.command` in de nieuwe map.
+5. **Ververs** een openstaand tabblad: linksboven staat het logo, onderaan **Studio Review 0.10.0**.
+
+**Internet bij het installeren (eerlijk):** er is één nieuw, *optioneel* onderdeel: `nodemailer` (voor
+e-mail aan klanten). Het staat niet in de npm-cache van je Mac, dus de eerste start heeft internet
+nodig om het te installeren. Zonder internet start de app wel (getest op Linux, zonder netwerk), maar
+dan zonder e-mail; start later één keer met internet om het alsnog te installeren. De overige
+onderdelen komen uit de npm-cache zoals voorheen. Niet op jouw Mac getest.
+
+**E-mail aanzetten (optioneel):** zet in `~/Studio Review/instellingen.env` de gegevens van je
+mailaccount, bijvoorbeeld:
+```
+SMTP_HOST=smtp.office365.com
+SMTP_PORT=587
+SMTP_USER=review@studiobrutaal.nl
+SMTP_PASS=…
+MAIL_FROM=Studio Brutaal <review@studiobrutaal.nl>
+```
+Herstart daarna de app. Bij Gmail/Google Workspace gebruik je een *app-wachtwoord*. Let op: zolang de app
+alleen op je Mac draait (`localhost`), staat er in de mail geen link (die zou voor de klant niet werken);
+de mail bevat wel hun reactie en jullie antwoord. Met `PUBLIC_URL` erbij komt de link er wel in.
+
+**Wat er bij de eerste start gebeurt:** de database krijgt één extra kolom (e-mailadres bij een
+klantreactie). Video's die een hoger niveau mislopen (brede 4K-exports) krijgen op de achtergrond alsnog
+een 4K-afspeelversie; dat kost even rekentijd. Er wordt niets anders opnieuw verwerkt.
+
+**Terug naar 0.9.0?** Stop 0.10.0, zet de back-up van stap 1 terug met `npm run herstel` in de **nieuwe**
+map (klantlinks uit de back-up worden dan standaard ongeldig) en start de map van 0.9.0. Niet apart getest.
+
 ## Van 0.8.0 naar 0.9.0 (bouwronde 8: vaste donkere stijl, rustiger, klantportaal)
 
 Alleen een nieuwe programmamap. Je gegevens in `~/Studio Review` (of je eigen `DATA_DIR`) blijven

@@ -89,6 +89,15 @@ function loadConfig(overrides = {}) {
     backupDirInsideData: isInside(backupDir, dataDir) || isInside(dataDir, backupDir),
     // Publiek adres waarop klanten de app bereiken, gebruikt voor deel-links.
     publicUrl: (env.PUBLIC_URL || '').replace(/\/$/, ''),
+    // E-mail naar klanten (antwoord van het team). Alleen als SMTP_HOST is ingesteld; anders wordt er niets gemaild.
+    smtp: env.SMTP_HOST ? {
+      host: env.SMTP_HOST,
+      port: Number(env.SMTP_PORT || 587),
+      secure: env.SMTP_SECURE === 'true' || Number(env.SMTP_PORT) === 465,
+      user: env.SMTP_USER || '',
+      pass: env.SMTP_PASS || '',
+      from: env.MAIL_FROM || env.SMTP_USER || '',
+    } : null,
     // Zet op true achter HTTPS zodat cookies het Secure-attribuut krijgen.
     secureCookies: env.SECURE_COOKIES === 'true',
     maxUploadBytes: Number(env.MAX_UPLOAD_GB || 20) * 1024 ** 3,

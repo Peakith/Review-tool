@@ -3,6 +3,19 @@
 Alle bestaande functies blijven bestaan en vindbaar; oude adressen blijven werken. Rollen en rechten:
 [ROLLEN.md](ROLLEN.md).
 
+## Bouwronde 9 (0.10.0): wat er veranderd is en waar het staat
+
+| Was (0.9.0) | Wordt (0.10.0) |
+|---|---|
+| Knop **Feedback versturen** in de klantreview | **Alle feedback ingeleverd** (zelfde plek, onderaan); bevestiging “Ja, alles ingeleverd” |
+| Klantreacties pas in **Project › Feedback** na versturen | Direct, met het label “Nog niet ingeleverd” tot de klant op de knop drukt |
+| Inboxmelding “… stuurde feedback op …” | “… leverde alle feedback in op …” |
+| “Zo werkt het” bleef open als hij eerder open stond | Altijd ingeklapt bij openen |
+| — | Klantreview: veld **Je e-mailadres (optioneel)** onder je naam |
+| Thumbnail: alleen “Huidig frame gebruiken” | Werkplek › **Info › Thumbnail › Afbeelding uploaden…** erbij |
+| Bovenbalk: tekst STUDIO BRUTAAL | Logo van Studio Brutaal (ook op klantpagina's met dat merk) |
+| Kwaliteit Auto in Safari: Safari kiest zelf | Auto = hoogste afspeelversie |
+
 ## Bouwronde 8 (0.9.0): één vaste donkere stijl, rustiger, klantportaal eerst
 
 **Waarom de app licht bleef.** Drie oorzaken, alle drie weg:

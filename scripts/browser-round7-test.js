@@ -242,7 +242,7 @@ const mp4 = (name, sec, size = '640x360', pattern = 'testsrc2') => {
   await m.waitForSelector('.p-group-todo');
   await m.click('.p-group-todo .p-card:has-text("Hoofdfilm")');
   await m.waitForSelector('.r-actions button:has-text("Goedkeuren")');
-  check('mobiel: actiebalk met Feedback versturen en Goedkeuren', await m.isVisible('.r-actions button:has-text("Feedback versturen")'));
+  check('mobiel: actiebalk met Feedback versturen en Goedkeuren', await m.isVisible('.r-actions button:has-text("Alle feedback ingeleverd")'));
   await m.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
   await m.waitForTimeout(300);
   const covered = await m.evaluate(() => {

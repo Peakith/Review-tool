@@ -10,7 +10,7 @@ const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const { startServer, client, upload, rid, setupAdmin } = require('./helpers');
 const { createBackup, verifyBackup } = require('../server/backup');
-const { planLevels } = require('../server/variants');
+const { planLevels, levelBase } = require('../server/variants');
 
 let srv;
 let admin;
@@ -48,6 +48,7 @@ before(async () => {
   V.rotated = await addVideo(source('gedraaid.mp4', { size: '1280x720', post: ['-display_rotation', '90'] }), 'Gedraaid');
   V.small = await addVideo(source('klein.mp4', { size: '320x180', audio: false }), 'Klein zonder geluid');
   V.anamorphic = await addVideo(source('pal.mp4', { size: '720x576', extra: ['-vf', 'setsar=16/15'] }), 'Niet-vierkante pixels');
+  V.wide = await addVideo(source('scope.mp4', { size: '1920x800' }), 'Breed (scope)');
   await srv.created.variants.whenIdle();
 });
 after(() => srv.close());
@@ -59,6 +60,17 @@ test('niveauplanning: alleen wat de bron heeft, eerst het laagste', () => {
   assert.deepEqual(planLevels(720), [720]);
   assert.deepEqual(planLevels(576), [576]);
   assert.deepEqual(planLevels(181), [180]);
+  // Brede formaten: de lange zijde telt mee (3840×1600 is 4K, 1920×800 is 1080p).
+  assert.equal(levelBase({ width: 3840, height: 1600, short: 1600 }), 2160);
+  assert.equal(levelBase({ width: 1920, height: 800, short: 800 }), 1080);
+  assert.equal(levelBase({ width: 1080, height: 1920, short: 1080 }), 1080);
+});
+
+test('breed beeld (scope): ook het hogere niveau, zonder bijsnijden of vergroten', () => {
+  const list = variantsOf(V.wide.versionId).map((v) => [v.level, v.width, v.height]);
+  assert.deepEqual(list.map((x) => x[0]), [720, 1080], JSON.stringify(list));
+  assert.deepEqual(list[1].slice(1), [1920, 800], 'hoogste niveau = bronformaat');
+  assert.equal(list[0][1], 1280, '720p past in 1280×720');
 });
 
 test('4K-bron: 720p, 1080p, 1440p en 4K, met behoud van beeldverhouding, duur en geluid', async () => {

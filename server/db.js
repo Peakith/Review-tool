@@ -475,6 +475,8 @@ const COLUMNS = [
   ['versions', 'change_note', "TEXT NOT NULL DEFAULT ''"],
   ['versions', 'share_request_id', 'TEXT'],
   ['comments', 'timecode_end', 'REAL'],
+  // Optioneel e-mailadres van een klant, voor een mail als het team zichtbaar antwoordt (0.10.0).
+  ['comments', 'author_email', 'TEXT'],
   ['comments', 'annotation', 'TEXT'],
   // Bouwronde 4: definitieve opleveringen.
   ['projects', 'delivery_note', "TEXT NOT NULL DEFAULT ''"],

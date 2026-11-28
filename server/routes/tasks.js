@@ -177,13 +177,13 @@ function taskRoutes(router, db, config, { access, notifier }) {
   });
 
   /**
-   * Feedback in een project: klantreacties die als feedback zijn verstuurd (of op een goedgekeurde
-   * versie staan) en alle reacties met een taak. Filters: assignee (id | none | me), video, priority, status.
+   * Feedback in een project: alle klantreacties, ook als de klant nog niet op "Alle feedback ingeleverd"
+   * heeft geklikt (die staan als pending gemarkeerd), en alle reacties met een taak. Filters: assignee (id | none | me), video, priority, status.
    */
   function feedbackItems({ projectIds, filters = {}, userId }) {
     if (projectIds && !projectIds.length) return [];
     const where = ['v.trashed_at IS NULL', 'ver.trashed_at IS NULL', 'p.trashed_at IS NULL', 'c.parent_id IS NULL',
-      "((c.author_type != 'team' AND (c.round_id IS NOT NULL OR ver.status = 'approved')) OR t.id IS NOT NULL)"];
+      "(c.author_type != 'team' OR t.id IS NOT NULL)"];
     const args = [];
     if (projectIds) { where.push(`v.project_id IN (${projectIds.map(() => '?').join(',')})`); args.push(...projectIds); }
     if (filters.video) { where.push('v.id = ?'); args.push(Number(filters.video)); }
@@ -205,6 +205,7 @@ function taskRoutes(router, db, config, { access, notifier }) {
         timecode: c.timecode, timecodeEnd: c.timecode_end, hasAnnotation: !!c.annotation,
         body: c.body, authorName: c.author_name, authorType: c.author_type, internal: !!c.internal, createdAt: c.created_at,
         replyCount: c.reply_count, status, statusLabel: TASK_STATUSES[status], task,
+        pending: c.author_type !== 'team' && !c.round_id && c.version_status !== 'approved',
       };
     });
     const wanted = filters.status || 'active';

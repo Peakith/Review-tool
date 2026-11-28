@@ -116,7 +116,8 @@ function feedbackRow(item, { reload, showProject, level, userId }) {
         h('span', { class: 'muted' }, `Versie ${item.versionNumber}${item.roundNumber ? ` · ronde ${item.roundNumber}` : ''}`),
         h('span', { class: 'timecode timecode-static' }, icon(item.timecodeEnd ? 'range' : 'clock'), tc),
         item.hasAnnotation ? h('span', { class: 'badge badge-neutral' }, icon('pen'), 'Tekening') : null,
-        item.internal ? h('span', { class: 'badge badge-internal' }, icon('lock'), 'Intern') : null),
+        item.internal ? h('span', { class: 'badge badge-internal' }, icon('lock'), 'Intern') : null,
+        item.pending ? h('span', { class: 'badge badge-neutral', title: 'De klant heeft nog niet op “Alle feedback ingeleverd” geklikt' }, icon('clock'), 'Nog niet ingeleverd') : null),
       h('p', { class: 'fb-body' }, item.body || h('em', { class: 'muted' }, 'Tekening zonder tekst')),
       h('div', { class: 'fb-meta small muted' }, `${item.authorName} · ${formatDate(item.createdAt)}${item.replyCount ? ` · ${plural(item.replyCount, 'antwoord', 'antwoorden')}` : ''}`),
       item.task ? h('div', { class: 'fb-task' }, taskChip(item.task), item.task.note ? h('span', { class: 'small muted fb-note', title: item.task.note }, `“${item.task.note}”`) : null)
@@ -177,7 +178,7 @@ export async function viewFeedback({ project, host, session }) {
     if (!data.items.length) {
       mount(list, h('div', { class: 'card' }, emptyState({ icon: 'checkCircle', compact: true,
         title: state.status === 'active' && !state.assignee && !state.video && !state.priority ? 'Geen open feedback' : 'Niets gevonden met deze filters',
-        text: 'Hier verschijnt feedback die klanten hebben verstuurd, en elke reactie waar je een taak van maakt.' })));
+        text: 'Hier verschijnt alle feedback van klanten (ook wat nog niet is ingeleverd), en elke reactie waar je een taak van maakt.' })));
       return;
     }
     mount(list, data.items.map((i) => feedbackRow(i, { reload: load, level: project.myLevel, userId: session.user.id })));

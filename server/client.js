@@ -46,6 +46,9 @@ function videoMeta(video, version) {
 
 const HEX = /^#[0-9a-f]{6}$/i;
 
+// Meegeleverde logo's per merk; een geüpload logo (Instellingen › Merken) gaat altijd voor.
+const DEFAULT_LOGOS = { 'studio-brutaal': '/shared/brand/studio-brutaal.webp' };
+
 function brandDto(db, brandId) {
   const b = brandId ? db.prepare('SELECT * FROM brands WHERE id = ?').get(brandId) : null;
   if (!b) return null;
@@ -55,7 +58,8 @@ function brandDto(db, brandId) {
     name: b.name,
     accent: HEX.test(b.accent_color) ? b.accent_color : null,
     // Versie in de URL, zodat een nieuw logo direct zichtbaar is.
-    logoUrl: b.logo_key ? `/api/brands/${b.id}/logo?v=${encodeURIComponent(b.updated_at)}` : null,
+    logoUrl: b.logo_key ? `/api/brands/${b.id}/logo?v=${encodeURIComponent(b.updated_at)}` : DEFAULT_LOGOS[b.slug] || null,
+    defaultLogo: !b.logo_key && !!DEFAULT_LOGOS[b.slug],
   };
 }
 

@@ -1266,3 +1266,4 @@ dialog.palette { border: 1px solid var(--line-2); border-top: 1px solid var(--li
 }
 .project-cover-box.is-head .cover-edit { right: 6px; bottom: 6px; padding: 5px; }
 .project-cover-box.is-head .cover-edit span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.brand-logo-top { display: block; height: 22px; width: auto; }

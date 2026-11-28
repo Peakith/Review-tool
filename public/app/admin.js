@@ -499,7 +499,8 @@ function brandCard(ctx, brand) {
   const drawLogo = () => mount(logoInfo,
     current.logoUrl ? h('img', { src: current.logoUrl, alt: `Logo ${current.name}`, class: 'logo-thumb' }) : h('span', { class: 'small muted' }, 'Nog geen logo: de klant ziet dan de naam met initialen.'),
     button(current.logoUrl ? 'Ander logo…' : 'Logo uploaden…', { icon: 'upload', size: 'sm', onClick: pickLogo }),
-    current.logoUrl ? button('Verwijderen', { icon: 'trash', size: 'sm', variant: 'ghost', onClick: async (e) => {
+    current.defaultLogo ? h('span', { class: 'small muted' }, 'Meegeleverd logo') : null,
+    current.logoUrl && !current.defaultLogo ? button('Verwijderen', { icon: 'trash', size: 'sm', variant: 'ghost', onClick: async (e) => {
       const restore = busy(e.currentTarget);
       try { current = await api('DELETE', `/api/brands/${brand.id}/logo`); toast('Logo verwijderd', 'success'); drawLogo(); drawPreview(); } catch (err) { toast(err.message, 'error'); restore(); }
     } }) : null);

@@ -100,7 +100,8 @@ function logo() {
   await mmCard.locator('img.logo-thumb').waitFor();
   check('merk: logo geüpload via de merkenpagina', await mmCard.locator('.brand-preview img.brand-logo').isVisible());
   const sbCard = page.locator('.brand-card', { hasText: 'Studio Brutaal' });
-  check('merk zonder logo: naam met initialen in het voorbeeld', await sbCard.locator('.brand-preview .brand-initials').isVisible());
+  // 0.10.0: Studio Brutaal heeft een meegeleverd logo (zonder upload).
+  check('Studio Brutaal: meegeleverd logo in het voorbeeld', /studio-brutaal\.webp/.test(await sbCard.locator('.brand-preview img.brand-logo').getAttribute('src')) && await sbCard.locator('text=Meegeleverd logo').isVisible());
   await shot(page, '40-merken', { fullPage: true });
 
   // Project met merk en introductie
@@ -289,9 +290,9 @@ function logo() {
   await cp.fill('.composer textarea', 'Logo in de eindtitel graag groter');
   await cp.click('.composer button[type=submit]');
   await cp.waitForSelector('.comment:has-text("Logo in de eindtitel")');
-  await cp.click('button:has-text("Feedback versturen")');
-  await cp.click('dialog button:has-text("Feedback versturen")');
-  await cp.waitForSelector('.notice-ok:has-text("Je feedback is verstuurd")');
+  await cp.click('button:has-text("Alle feedback ingeleverd")');
+  await cp.click('dialog button:has-text("Ja, alles ingeleverd")');
+  await cp.waitForSelector('.notice-ok:has-text("Je feedback is ingeleverd")');
   await shot(cp, '46-review-via-portaal-desktop');
   await cp.click('a.r-back');
   await cp.waitForSelector('.p-group-busy');
@@ -317,9 +318,9 @@ function logo() {
   await mp.fill('.composer textarea', 'Ondertiteling iets hoger, valt weg achter de knoppen van Instagram');
   await mp.click('.composer button[type=submit]');
   await mp.waitForSelector('.comment:has-text("Ondertiteling")');
-  await mp.click('.r-actions button:has-text("Feedback versturen")');
-  await mp.click('dialog button:has-text("Feedback versturen")');
-  await mp.waitForSelector('.notice-ok:has-text("Je feedback is verstuurd")');
+  await mp.click('.r-actions button:has-text("Alle feedback ingeleverd")');
+  await mp.click('dialog button:has-text("Ja, alles ingeleverd")');
+  await mp.waitForSelector('.notice-ok:has-text("Je feedback is ingeleverd")');
   check('mobiel: reageren en feedback versturen via het portaal', true);
   await shot(mp, '48-review-via-portaal-mobiel');
 

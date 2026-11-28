@@ -126,7 +126,7 @@ function clientStatus(v) {
   if (!v.isLatest) return { cls: 'is-old', icon: 'history', title: tr('Oudere versie'), text: tr('Alleen om terug te kijken. Reageren en goedkeuren kan op de nieuwste versie.') };
   if (v.status === 'approved' && v.approval && !v.approval.revoked) return { cls: 'is-approved', icon: 'checkCircle', title: tr('Goedgekeurd'), text: tr('Goedgekeurd door {name} op {date}.', { name: v.approval.name, date: formatDateZone(v.approval.at) }) };
   if (v.status === 'approved') return { cls: 'is-approved', icon: 'checkCircle', title: tr('Goedgekeurd'), text: tr('Deze versie is goedgekeurd.') };
-  if (v.status === 'changes_requested') return { cls: 'is-changes', icon: 'send', title: tr('Feedback verstuurd'), text: isApprover() ? tr('Het team past de video aan. Je kunt nog aanvullen of deze versie alsnog goedkeuren.') : tr('Het team past de video aan. Je kunt nog aanvullen.') };
+  if (v.status === 'changes_requested') return { cls: 'is-changes', icon: 'send', title: tr('Feedback ingeleverd'), text: isApprover() ? tr('Het team past de video aan. Je kunt nog aanvullen of deze versie alsnog goedkeuren.') : tr('Het team past de video aan. Je kunt nog aanvullen.') };
   if (v.status === 'in_review') return { cls: 'is-review', icon: 'eye', title: tr('Klaar voor jouw review'), text: isApprover() ? tr('Plaats reacties en verstuur je feedback, of keur deze versie goed.') : tr('Plaats reacties en verstuur daarna je feedback.') };
   return { cls: 'is-closed', icon: 'lock', title: tr('Tijdelijk gesloten'), text: tr('Deze versie staat op dit moment niet open voor review.') };
 }
@@ -162,7 +162,7 @@ async function leaveTo(href) {
     title: tr('Pagina verlaten?'),
     body: h('ul', { class: 'facts' },
       u.text ? h('li', {}, icon('chat'), h('span', {}, tr('Je hebt een reactie getypt die nog niet is geplaatst.'))) : null,
-      u.pending ? h('li', {}, icon('clock'), h('span', {}, tr(u.pending === 1 ? '{n} reactie is nog niet als feedback verstuurd. Het team ziet die pas na “Feedback versturen”.' : '{n} reacties zijn nog niet als feedback verstuurd. Het team ziet die pas na “Feedback versturen”.', { n: u.pending }))) : null),
+      u.pending ? h('li', {}, icon('clock'), h('span', {}, tr('Je reacties zijn bewaard en al zichtbaar voor het team. Klaar? Klik dan nog op “Alle feedback ingeleverd”, zodat het team een melding krijgt.'))) : null),
     actions: [h('button', { class: 'btn btn-primary', value: 'cancel', formnovalidate: true }, tr('Blijven')),
       h('button', { class: 'btn btn-ghost', value: 'ok' }, tr('Toch verlaten'))],
   });
@@ -193,6 +193,9 @@ let commentsEl;
 let composerRequest = null;
 let actionsEl;
 let nameInput;
+let emailInput;
+/** Optioneel e-mailadres van de reviewer (de persoonlijke link levert het zelf aan). */
+const authorEmail = () => emailInput?.value.trim() || undefined;
 let statusHost;
 let composeArea;
 
@@ -254,10 +257,18 @@ function render() {
       value: store.get('rt-reviewer-name') || '',
       onInput: (e) => { store.set('rt-reviewer-name', e.target.value.trim()); e.target.classList.remove('input-error'); },
     });
+    emailInput = h('input', {
+      type: 'email', id: 'reviewer-email', autocomplete: 'email', maxlength: '200', placeholder: tr('Bijv. eva@bedrijf.nl'),
+      value: store.get('rt-reviewer-email') || '',
+      onInput: (e) => store.set('rt-reviewer-email', e.target.value.trim()),
+    });
     identity = h('div', { class: 'identity' },
       h('label', { for: 'reviewer-name', class: 'field-label' }, tr('Je naam')),
       nameInput,
-      h('div', { class: 'field-hint' }, tr('Zichtbaar bij je reacties, als “opgegeven naam” (niet geverifieerd).')));
+      h('div', { class: 'field-hint' }, tr('Zichtbaar bij je reacties, als “opgegeven naam” (niet geverifieerd).')),
+      h('label', { for: 'reviewer-email', class: 'field-label' }, tr('Je e-mailadres (optioneel)')),
+      emailInput,
+      h('div', { class: 'field-hint' }, tr('Dan mailen we je als het team op je reactie antwoordt. We gebruiken je adres alleen daarvoor.')));
   }
 
   // ---- Reacties ----
@@ -271,10 +282,10 @@ function render() {
       try {
         // Dezelfde request-id tot het lukt: opnieuw klikken na een fout plaatst de reactie niet dubbel.
         composerRequest ||= newRequestId();
-        await apiWithRetry('POST', `${base}/versions/${version.id}/comments`, { body, timecode, timecodeEnd, annotation, authorName, requestId: composerRequest }, keyHeader);
+        await apiWithRetry('POST', `${base}/versions/${version.id}/comments`, { body, timecode, timecodeEnd, annotation, authorName, authorEmail: authorEmail(), requestId: composerRequest }, keyHeader);
         composerRequest = null;
         await refreshComments();
-        toast(tr('Reactie geplaatst. Hij is nog niet verstuurd: klik op “Feedback versturen” als je klaar bent.'), 'success');
+        toast(tr('Reactie geplaatst en bewaard; het team kan hem zien. Klaar? Klik op “Alle feedback ingeleverd”.'), 'success');
         return true;
       } catch (err) {
         toast(`${err.message} ${tr('Je tekst is bewaard.')}`, 'error');
@@ -285,7 +296,7 @@ function render() {
   state.composer = composer;
 
   commentsEl = h('div', { class: 'r-comments' });
-  actionsEl = h('div', { class: 'r-actions', role: 'region', 'aria-label': tr('Feedback versturen of goedkeuren') });
+  actionsEl = h('div', { class: 'r-actions', role: 'region', 'aria-label': tr('Alle feedback ingeleverd of goedkeuren') });
   // Mobiel: tijdens typen (toetsenbord open) wijkt de vaste actiebalk, zodat hij nooit invoer afdekt.
   const typing = (e) => e.target?.matches?.('textarea, input:not([type=checkbox]):not([type=radio]):not([type=range])');
   document.addEventListener('focusin', (e) => { if (typing(e)) document.body.classList.add('is-typing'); });
@@ -380,24 +391,23 @@ function reportPlayback(versionId) {
 }
 
 function howToCard() {
-  // Standaard ingeklapt; wie hem openklapt, ziet hem bij een volgende video weer open.
-  const details = h('details', { class: 'howto', open: store.get('rt-howto-collapsed') === '0' },
+  // Altijd ingeklapt; de klant klapt hem zelf open. (Een oude bewaarde stand uit 0.8.0 telt niet meer.)
+  const details = h('details', { class: 'howto' },
     h('summary', {}, icon('info'), tr('Zo werkt het')),
     h('ol', {},
       h('li', {}, h('strong', {}, tr('Reageer op het juiste moment. ')), tr('Pauzeer de video en typ je opmerking; het tijdstip wordt automatisch gekoppeld.')),
-      h('li', {}, h('strong', {}, tr('Verstuur je feedback. ')), tr('Je reacties zijn pas definitief voor het team als je op “Feedback versturen” klikt.')),
+      h('li', {}, h('strong', {}, tr('Klaar? ')), tr('Je reacties worden direct bewaard en zijn zichtbaar voor het team, ook als je de pagina sluit. Klik als je klaar bent op “Alle feedback ingeleverd”: dan krijgt het team een melding.')),
       isApprover()
         ? h('li', {}, h('strong', {}, tr('Akkoord? ')), tr('Klik op “Goedkeuren”. Je goedkeuring geldt alleen voor deze versie.'))
         : h('li', {}, state.info.approver ? tr('Goedkeuren doet {name} via een persoonlijke link.', { name: state.info.approver.name }) : tr('Goedkeuren doet de aangewezen akkoordgever via een persoonlijke link.'))));
-  details.addEventListener('toggle', () => store.set('rt-howto-collapsed', details.open ? '0' : '1'));
   return details;
 }
 
 function sentConfirmation() {
   const s = state.justSent;
   return h('div', { class: 'notice notice-ok', role: 'status' }, icon('checkCircle'),
-    h('div', {}, h('strong', {}, s.type === 'approved' ? tr('Versie {n} is goedgekeurd.', { n: s.number }) : tr('Je feedback is verstuurd.')),
-      h('div', { class: 'small' }, s.type === 'approved' ? tr('Het team ziet je goedkeuring direct. Dank je wel!') : tr('{count} verstuurd op {date}. Het team gaat ermee aan de slag.', { count: plural(s.count, tr('reactie'), tr('reacties')), date: formatDate(s.at) }))));
+    h('div', {}, h('strong', {}, s.type === 'approved' ? tr('Versie {n} is goedgekeurd.', { n: s.number }) : tr('Je feedback is ingeleverd.')),
+      h('div', { class: 'small' }, s.type === 'approved' ? tr('Het team ziet je goedkeuring direct. Dank je wel!') : tr('{count} ingeleverd op {date}. Het team gaat ermee aan de slag.', { count: plural(s.count, tr('reactie'), tr('reacties')), date: formatDate(s.at) }))));
 }
 
 function reviewerName() {
@@ -423,7 +433,7 @@ function drawComments() {
       const authorName = reviewerName();
       if (authorName === null) return false;
       try {
-        await apiWithRetry('POST', `${base}/versions/${state.version.id}/comments`, { body, parentId, authorName, requestId: newRequestId() }, keyHeader);
+        await apiWithRetry('POST', `${base}/versions/${state.version.id}/comments`, { body, parentId, authorName, authorEmail: authorEmail(), requestId: newRequestId() }, keyHeader);
         await refreshComments();
         toast(tr('Antwoord geplaatst'), 'success');
         return true;
@@ -449,11 +459,11 @@ function drawActions() {
   actionsEl.hidden = !canAct();
   if (!canAct()) return;
   const n = myPending();
-  const feedbackBtn = button(n ? tr('Feedback versturen ({n})', { n }) : tr('Feedback versturen'), { icon: 'send', variant: isApprover() ? 'secondary' : 'primary', size: 'lg', onClick: submitFeedback });
+  const feedbackBtn = button(n ? tr('Alle feedback ingeleverd ({n})', { n }) : tr('Alle feedback ingeleverd'), { icon: 'send', variant: isApprover() ? 'secondary' : 'primary', size: 'lg', onClick: submitFeedback });
   const approveBtn = isApprover() ? button(tr('Goedkeuren'), { icon: 'checkCircle', variant: 'approve', size: 'lg', onClick: approve, 'aria-label': tr('Versie {n} goedkeuren', { n: state.version.number }) }) : null;
   const hint = n
-    ? h('span', { class: 'r-actions-hint is-pending' }, icon('clock'), tr('{count} nog niet verstuurd', { count: plural(n, tr('reactie'), tr('reacties')) }))
-    : h('span', { class: 'r-actions-hint' }, isApprover() ? tr('Alles bekeken? Verstuur je feedback of keur Versie {n} goed.', { n: state.version.number }) : tr('Alle reacties verstuurd.'));
+    ? h('span', { class: 'r-actions-hint is-pending' }, icon('clock'), tr('{count} bewaard, nog niet ingeleverd', { count: plural(n, tr('reactie'), tr('reacties')) }))
+    : h('span', { class: 'r-actions-hint' }, isApprover() ? tr('Alles bekeken? Lever je feedback in of keur Versie {n} goed.', { n: state.version.number }) : tr('Alle reacties ingeleverd.'));
   mount(actionsEl, h('div', { class: 'r-actions-inner' }, hint, h('div', { class: 'r-actions-buttons' }, feedbackBtn, approveBtn)));
 }
 
@@ -476,7 +486,7 @@ function showCompare(current) {
       button(tr('Terug naar de video'), { icon: 'arrowLeft', onClick: () => { compareView.destroy(); compareView = null; showVersion(current); } }))),
     h('main', { class: 'r-compare' }, compareView.el, h('p', { class: 'small muted' }, tr('Alleen-lezen. Reageren en feedback versturen doe je op de nieuwste versie.'))));
 }
-const clientStatusText = (s) => tr({ in_review: 'klaar voor review', changes_requested: 'feedback verstuurd', approved: 'goedgekeurd' }[s] || 'gesloten');
+const clientStatusText = (s) => tr({ in_review: 'klaar voor review', changes_requested: 'feedback ingeleverd', approved: 'goedgekeurd' }[s] || 'gesloten');
 
 function showDrawing(c) {
   state.player.pause();
@@ -501,15 +511,15 @@ async function submitFeedback() {
   const requestId = newRequestId();
   let result = null;
   await openDialog({
-    title: tr('Feedback versturen op Versie {n}', { n: v.number }),
+    title: tr('Alle feedback ingeleverd voor Versie {n}?', { n: v.number }),
     body: [
       h('p', {}, n
-        ? [tr('Je verstuurt '), h('strong', {}, plural(n, tr('reactie'), tr('reacties'))), tr(' naar het team. Daarna gaat de video terug naar het team voor aanpassingen.')]
+        ? [tr('Je levert '), h('strong', {}, plural(n, tr('reactie'), tr('reacties'))), tr(' in. Het team krijgt een melding en gaat de video aanpassen.')]
         : tr('Je hebt nog geen eigen reacties geplaatst. Schrijf hieronder wat er moet veranderen, of annuleer en plaats eerst reacties op de juiste momenten.')),
       field(n ? tr('Toelichting (optioneel)') : tr('Toelichting'), message),
     ],
     actions: [h('button', { class: 'btn btn-ghost', value: 'cancel', formnovalidate: true }, tr('Annuleren')),
-      h('button', { class: 'btn btn-primary', value: 'ok' }, icon('send'), h('span', { class: 'btn-label' }, tr('Feedback versturen')))],
+      h('button', { class: 'btn btn-primary', value: 'ok' }, icon('send'), h('span', { class: 'btn-label' }, tr('Ja, alles ingeleverd')))],
     onSubmit: async () => {
       if (!n && !message.value.trim()) { message.classList.add('input-error'); message.focus(); return false; }
       try {
@@ -523,7 +533,7 @@ async function submitFeedback() {
   if (!result) return;
   draftStore.set(draftKey, '');
   state.justSent = { type: 'feedback', count: result.commentCount, at: new Date().toISOString() };
-  toast(tr('Je feedback is verstuurd naar het team.'), 'success');
+  toast(tr('Je feedback is ingeleverd. Het team krijgt een melding.'), 'success');
   await refreshAfterAction(v.id);
 }
 
@@ -532,7 +542,7 @@ async function approve() {
   const requestId = newRequestId();
   let result = null;
   const pendingNote = myPending()
-    ? h('div', { class: 'notice notice-warn' }, icon('clock'), h('span', {}, tr('Je hebt {count} die nog niet als feedback zijn verstuurd. Die blijven zichtbaar voor het team, maar keuren deze versie niet af.', { count: plural(myPending(), tr('reactie'), tr('reacties')) })))
+    ? h('div', { class: 'notice notice-warn' }, icon('clock'), h('span', {}, tr('Je hebt {count} die nog niet zijn ingeleverd. Die blijven zichtbaar voor het team, maar keuren deze versie niet af.', { count: plural(myPending(), tr('reactie'), tr('reacties')) })))
     : null;
   await openDialog({
     title: tr('Versie {n} goedkeuren?', { n: v.number }),

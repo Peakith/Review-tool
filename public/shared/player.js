@@ -48,12 +48,14 @@ const store = {
 };
 const LEVEL_LABEL = { 2160: '4K', 1440: '1440p', 1080: '1080p', 720: '720p' };
 const levelLabel = (n) => LEVEL_LABEL[n] || `${n}p`;
-/** Kwaliteit van het beeld dat nu echt speelt (korte zijde), als label. */
+/** Kwaliteit van het beeld dat nu echt speelt, als label (zelfde maat als de server: brede 4K = 4K). */
 const playedLabel = (video) => {
-  const short = Math.min(video.videoWidth || 0, video.videoHeight || 0);
-  if (!short) return null;
-  const known = [2160, 1440, 1080, 720].find((l) => Math.abs(short - l) <= 8);
-  return levelLabel(known || short);
+  const w = video.videoWidth || 0;
+  const hgt = video.videoHeight || 0;
+  if (!w || !hgt) return null;
+  const base = Math.max(Math.min(w, hgt), Math.round(Math.max(w, hgt) * 9 / 16));
+  const known = [2160, 1440, 1080, 720].find((l) => Math.abs(base - l) <= 8);
+  return levelLabel(known || Math.min(w, hgt));
 };
 
 /**
@@ -358,11 +360,12 @@ export function createPlayer({ src, poster, duration: knownDuration, fps = 25, h
     store.set('rt-quality', String(key));
     if (mode === 'hlsjs' && hls) {
       // currentLevel: direct wisselen vanaf het huidige tijdstip; -1 = automatisch.
-      const idx = key === 'auto' ? -1 : hls.levels.findIndex((l) => Math.min(l.width, l.height) === Number(key) || l.height === Number(key));
+      // Op afspeellijst (…/<niveau>/index.m3u8): werkt ook voor brede formaten waar de hoogte niet het niveau is.
+      const idx = key === 'auto' ? -1 : hls.levels.findIndex((l) => String(l.url).includes(`/${key}/index.m3u8`));
       hls.currentLevel = idx;
       if (key === 'auto') hls.nextLevel = -1;
     } else if (mode === 'native') {
-      swapSource(key === 'auto' ? hlsSource.master : hlsSource.levelPlaylist(key));
+      swapSource(hlsSource.levelPlaylist(key === 'auto' ? levels[0].level : key));
     } else if (mode === 'file') {
       swapSource(hlsSource.levelFile(key === 'auto' ? levels[0].level : key));
     }
@@ -400,8 +403,10 @@ export function createPlayer({ src, poster, duration: knownDuration, fps = 25, h
       hls.loadSource(hlsSource.master);
       hls.attachMedia(video);
     } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
-      mode = 'native'; // Safari: eigen HLS-ondersteuning (Auto); een vaste keuze speelt die ene afspeellijst
-      video.src = choice === 'auto' ? hlsSource.master : hlsSource.levelPlaylist(choice);
+      // Safari: eigen HLS. Bij Auto kiest Safari zelf (vaak lager dan 4K bij een gewoon venster); voor
+      // review willen we de hoogste kwaliteit, dus Auto speelt hier de hoogste afspeelversie.
+      mode = 'native';
+      video.src = hlsSource.levelPlaylist(choice === 'auto' ? levels[0].level : choice);
     } else {
       mode = 'file'; // zonder HLS-ondersteuning: één afspeelversie als gewoon bestand
       video.src = hlsSource.levelFile(choice === 'auto' ? levels[0].level : choice);

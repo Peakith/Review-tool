@@ -112,7 +112,7 @@ const shot = async (page, name, opts = {}) => {
   await e.goto(`${BASE}/inbox`);
   await e.waitForSelector('.inbox-item');
   const titles = await e.$$eval('.inbox-title', (els) => els.map((x) => x.textContent));
-  check('inbox: vermelding, taak en klantfeedback (nieuwste eerst)', titles.length === 3 && /noemde je/.test(titles[0]) && /taak toe/.test(titles[1]) && /Eva stuurde feedback/.test(titles[2]), titles.join(' | '));
+  check('inbox: vermelding, taak en klantfeedback (nieuwste eerst)', titles.length === 3 && /noemde je/.test(titles[0]) && /taak toe/.test(titles[1]) && /Eva leverde alle feedback in/.test(titles[2]), titles.join(' | '));
   check('ongelezen duidelijk gemarkeerd, acties zonder hover zichtbaar', (await e.$$('.inbox-item.is-unread')).length === 3 && await e.isVisible('.inbox-item >> nth=0 >> button:has-text("Markeer als gelezen")'));
   await shot(e, '80-inbox');
   await e.click('.inbox-item:has-text("taak toe") .inbox-title');
@@ -139,7 +139,7 @@ const shot = async (page, name, opts = {}) => {
   await e.waitForSelector('.inbox-filters');
   await e.click('.segmented button:has-text("Alles")');
   await e.waitForSelector('.inbox-item');
-  check('voorkeur “Klantfeedback” uit: geen nieuwe feedbackmelding', (await e.$$('.inbox-item:has-text("stuurde feedback")')).length === 1);
+  check('voorkeur “Klantfeedback” uit: geen nieuwe feedbackmelding', (await e.$$('.inbox-item:has-text("leverde alle feedback in")')).length === 1);
 
   // Beheerder ziet eigen inbox, niet die van Edith; Edith’s gelezen-status raakt de beheerder niet
   await page.goto(`${BASE}/inbox`);

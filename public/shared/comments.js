@@ -51,8 +51,8 @@ function stateLabel(c, opts) {
       icon('checkCircle'), opts.mode === 'client' ? tr('Afgehandeld door team') : tr('Afgehandeld'));
   }
   if (c.pending) {
-    return h('span', { class: 'comment-state is-pending', title: tr('Hoort nog niet bij een verstuurde feedbackronde') },
-      icon('clock'), c.mine ? tr('Nog niet verstuurd') : tr('Nog niet verstuurd door reviewer'));
+    return h('span', { class: 'comment-state is-pending', title: tr('Bewaard en zichtbaar voor het team; de reviewer heeft nog niet op “Alle feedback ingeleverd” geklikt') },
+      icon('clock'), c.mine ? tr('Nog niet ingeleverd') : tr('Nog niet ingeleverd door reviewer'));
   }
   if (c.authorType === 'team' || opts.mode === 'read') return null;
   if (opts.mode === 'client') {

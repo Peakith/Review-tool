@@ -4,7 +4,7 @@ import { tr } from './i18n.js';
 
 export const CLIENT_STATUS = {
   in_review: { label: 'Klaar voor jouw review', short: 'Wacht op jou', icon: 'eye', cls: 'in_review' },
-  changes_requested: { label: 'Feedback verstuurd', short: 'Team past aan', icon: 'send', cls: 'changes_requested' },
+  changes_requested: { label: 'Feedback ingeleverd', short: 'Team past aan', icon: 'send', cls: 'changes_requested' },
   approved: { label: 'Goedgekeurd', short: 'Goedgekeurd', icon: 'checkCircle', cls: 'approved' },
   closed: { label: 'Tijdelijk gesloten', short: 'Gesloten', icon: 'lock', cls: 'concept' },
 };

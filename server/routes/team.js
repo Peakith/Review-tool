@@ -182,7 +182,7 @@ function teamRoutes(router, db, config, { finalize, access, storage, notifier, v
       openFeedback: db.prepare(`SELECT COUNT(*) AS n FROM comments c JOIN versions ver ON ver.id = c.version_id JOIN videos v ON v.id = ver.video_id
         LEFT JOIN comment_tasks t ON t.comment_id = c.id
         WHERE v.project_id = ? AND v.trashed_at IS NULL AND ver.trashed_at IS NULL AND c.parent_id IS NULL
-          AND ((c.author_type != 'team' AND (c.round_id IS NOT NULL OR ver.status = 'approved')) OR t.id IS NOT NULL)
+          AND (c.author_type != 'team' OR t.id IS NOT NULL)
           AND COALESCE(t.status, CASE WHEN c.resolved_at IS NULL THEN 'open' ELSE 'done' END) != 'done'`).get(p.id).n,
       archivedVideoCount: db.prepare('SELECT COUNT(*) AS n FROM videos WHERE project_id = ? AND trashed_at IS NULL AND archived_at IS NOT NULL').get(p.id).n,
       videos: videos.map(videoSummary),
@@ -722,6 +722,31 @@ function teamRoutes(router, db, config, { finalize, access, storage, notifier, v
     }
     db.prepare('UPDATE versions SET custom_poster = 1, custom_poster_time = ?, has_poster = 1 WHERE id = ?').run(at, ver.id);
     res.json({ ok: true, time: at });
+  });
+
+  // Thumbnail: een eigen afbeelding (PNG, JPG of WebP, tot 10 MB) als ruwe body. Wordt via ffmpeg
+  // omgezet naar dezelfde JPG als een gekozen frame (max. 1280 px, zonder metadata). Video blijft gelijk.
+  router.put('/versions/:id/poster-image', require('express').raw({ type: () => true, limit: 10 * 1024 * 1024 }), async (req, res) => {
+    const { version: ver } = access.version(req, req.params.id, 'upload', { write: true });
+    const buf = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0);
+    if (!['png', 'jpeg', 'webp'].includes(require('../files').sniff(buf))) throw new HttpError(422, 'Kies een PNG-, JPG- of WebP-afbeelding.');
+    const tools = await resolveTools(config.tools);
+    if (!tools.ffmpeg || !storage.localPath) throw new HttpError(503, 'ffmpeg ontbreekt; een eigen thumbnail kiezen is nu niet mogelijk.');
+    const fsp = require('node:fs/promises');
+    const base = storage.localPath(ver.stored_name);
+    const [tmpIn, tmpOut] = [`${base}.upload.tmp`, `${base}.custom.tmp.jpg`];
+    try {
+      await fsp.writeFile(tmpIn, buf);
+      await makeFrame(tmpIn, tmpOut, 0, tools);
+      await storage.importFile(tmpOut, `${ver.stored_name}.custom.jpg`);
+    } catch (err) {
+      await fsp.rm(tmpOut, { force: true });
+      throw new HttpError(422, `Deze afbeelding kon niet worden gebruikt: ${err.message}`);
+    } finally {
+      await fsp.rm(tmpIn, { force: true });
+    }
+    db.prepare('UPDATE versions SET custom_poster = 1, custom_poster_time = NULL, has_poster = 1 WHERE id = ?').run(ver.id);
+    res.json({ ok: true });
   });
 
   router.delete('/versions/:id/poster', async (req, res) => {

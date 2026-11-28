@@ -210,7 +210,7 @@ async function waitUploadsDone(page, n) {
   await client.click('.composer button[type=submit]');
   await client.waitForSelector('.comment:has-text("Muziek mag")');
   check('reacties tonen "Nog niet verstuurd"', (await client.locator('.comment-state.is-pending').count()) === 2);
-  check('actiebalk telt onverstuurde reacties', (await client.textContent('.r-actions')).includes('Feedback versturen (2)'));
+  check('actiebalk telt onverstuurde reacties', (await client.textContent('.r-actions')).includes("Alle feedback ingeleverd (2)"));
   await client.click('.comment:has-text("Kan het logo") .timecode');
   await client.waitForTimeout(300);
   check('klik op tijdcode springt naar moment', Math.abs((await client.evaluate(() => document.querySelector('video').currentTime)) - 6.4) < 0.1);
@@ -221,11 +221,11 @@ async function waitUploadsDone(page, n) {
   await page.waitForSelector('.publish-bar');
   check('losse reacties veranderen de status niet', await page.isVisible('.publish-bar.is-in_review'));
 
-  await client.click('.r-actions button:has-text("Feedback versturen")');
+  await client.click('.r-actions button:has-text("Alle feedback ingeleverd")');
   await client.fill('dialog textarea', 'Verder mooi gemaakt!');
-  await client.click('dialog button:has-text("Feedback versturen")');
+  await client.click('dialog button:has-text("Ja, alles ingeleverd")');
   await client.waitForSelector('.r-status.is-changes');
-  check('feedback versturen → bevestiging en status "Feedback verstuurd"', await client.isVisible('.notice-ok:has-text("Je feedback is verstuurd")'));
+  check('feedback versturen → bevestiging en status "Feedback verstuurd"', await client.isVisible('.notice-ok:has-text("Je feedback is ingeleverd")'));
   check('reacties tonen "Verstuurd als feedback"', (await client.locator('.comment-state:has-text("Verstuurd als feedback")').count()) >= 2);
 
   // ---------- Team verwerkt ----------

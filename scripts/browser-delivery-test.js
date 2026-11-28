@@ -163,7 +163,8 @@ function mp4(name, { size = '1920x1080', seconds = 8, freq = 440, pattern = 'tes
   await cp.waitForSelector('.d-item');
   const card = await cp.textContent('.d-item');
   check('opleverpagina: titel, type/kanaal, formaat, grootte, versie en datum', /Zomerlijn — Hoofdfilm/.test(card) && /Hoofdvideo · 16:9 · YouTube en website/.test(card) && /MP4 · [\d,.]+ (KB|MB)/.test(card) && /Versie\s*1/.test(card) && /Vrijgegeven/.test(card), card);
-  check('opleverpagina: branding en oplevertekst', (await cp.textContent('.p-header')).includes('Studio Brutaal') && (await cp.textContent('.p-hero')).includes('Veel succes'));
+  // 0.10.0: Studio Brutaal toont het meegeleverde logo (alt-tekst) in plaats van de naam als tekst.
+  check('opleverpagina: branding en oplevertekst', (await cp.getAttribute('.p-header img.brand-logo', 'alt')) === 'Studio Brutaal' && (await cp.textContent('.p-hero')).includes('Veel succes'));
   await shot(cp, '83-klant-opleverpagina', { fullPage: true });
   const [download] = await Promise.all([cp.waitForEvent('download'), cp.click('.d-download')]);
   const saved = path.join(S, 'download.mp4');

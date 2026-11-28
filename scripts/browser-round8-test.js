@@ -189,21 +189,26 @@ const DARK = 'rgb(11, 20, 36)';
   await g.waitForSelector('.r-actions');
   check('reviewer: geen Goedkeuren-knop', !(await g.isVisible('button:has-text("Goedkeuren")')));
   // Feedback: reageren, “nog niet verstuurd” neutraal, versturen zonder herladen.
+  // 0.10.0: uitleg ingeklapt; optioneel e-mailadres gaat mee met de reactie (voor een mail bij een antwoord).
+  check('klantreview: uitleg “Zo werkt het” standaard ingeklapt', (await g.$eval('.howto', (d) => d.open)) === false);
   await g.fill('#reviewer-name', 'Eva Jansen');
+  await g.fill('#reviewer-email', 'eva@jansen.nl');
   await g.click('.r-panel .composer textarea');
   await g.fill('.r-panel .composer textarea', 'Logo iets groter graag');
   await g.click('.r-panel .composer button:has-text("Plaatsen")');
   await g.waitForSelector('.comment-state.is-pending');
+  await shot(g, '85-review-reviewer-email');
+  check('e-mailadres bewaard bij de reactie', server.db.prepare("SELECT author_email FROM comments WHERE body = 'Logo iets groter graag'").get()?.author_email === 'eva@jansen.nl');
   const pendingColor = await g.$eval('.comment-state.is-pending', (e) => getComputedStyle(e).color);
   const hintColor = await g.$eval('.r-actions-hint', (e) => getComputedStyle(e).color);
   check('“Nog niet verstuurd” neutraal (geen rood of oranje)', ![pendingColor, hintColor].some((col) => /rgb\(25\d, 1[0-9]\d, 1[0-2]\d\)/.test(col)), `${pendingColor} ${hintColor}`);
   // Speler en een nieuwe, nog niet geplaatste tekst blijven na versturen staan.
   await g.evaluate(() => { const v = document.querySelector('.r-stage video'); v.dataset.mark = 'zelfde'; v.muted = true; });
   await g.fill('.r-panel .composer textarea', 'Nog een gedachte');
-  await g.click('.r-actions button:has-text("Feedback versturen")');
-  await g.click('dialog[open] button:has-text("Feedback versturen")');
+  await g.click('.r-actions button:has-text("Alle feedback ingeleverd")');
+  await g.click('dialog[open] button:has-text("Ja, alles ingeleverd")');
   await g.waitForSelector('.r-status-host .notice-ok');
-  check('na versturen: korte bevestiging', /Je feedback is verstuurd/.test(await g.textContent('.r-status-host')));
+  check('na versturen: korte bevestiging', /Je feedback is ingeleverd/.test(await g.textContent('.r-status-host')));
   check('na versturen: speler niet vervangen en invoer behouden (geen herladen)', (await g.$eval('.r-stage video', (v) => v.dataset.mark)) === 'zelfde' && (await g.inputValue('.r-panel .composer textarea')) === 'Nog een gedachte');
   await g.goto(general);
   await g.waitForSelector('.p-group-todo');
@@ -227,6 +232,18 @@ const DARK = 'rgb(11, 20, 36)';
   await j.waitForSelector('.r-status.is-approved');
   check('goedgekeurd: actiebalk weg, status bijgewerkt zonder herladen', !(await j.isVisible('.r-actions')) && /Goedgekeurd door Joris Bakker/.test(await j.textContent('.r-status')));
   check('gewone reviewlink kan via de server nog steeds niet goedkeuren', (await call('POST', `/api/review/${(await g.evaluate(() => location.pathname)).split('/').pop()}/versions/${bfilm.versionId}/approve`, { confirm: true, versionNumber: 1, requestId: rid('x') }, g)).status >= 400);
+
+  // ---------- 3b. Team: eigen thumbnail uploaden en logo in de bovenbalk ----------
+  const png = path.join(S, 'eigen-thumbnail.png');
+  execFileSync('ffmpeg', ['-y', '-v', 'error', '-f', 'lavfi', '-i', 'color=c=0xDEDD00:s=640x360', '-frames:v', '1', png]);
+  await page.goto(`${BASE}/video/${main.videoId}?tab=info`);
+  await page.waitForSelector('button:has-text("Afbeelding uploaden")');
+  check('bovenbalk: logo van Studio Brutaal', /studio-brutaal\.webp/.test(await page.getAttribute('.topbar img.brand-logo-top', 'src')));
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.click('button:has-text("Afbeelding uploaden")')]);
+  await chooser.setFiles(png);
+  await page.waitForSelector('text=Eigen afbeelding voor versie 1');
+  await shot(page, '86-team-info-thumbnail');
+  check('eigen thumbnail geüpload via Info (video ongewijzigd)', server.db.prepare('SELECT custom_poster, custom_poster_time FROM versions WHERE id = ?').get(main.versionId).custom_poster === 1);
 
   // ---------- 4. Freelancer: ingetrokken toegang ----------
   const fien = await apiT('POST', '/api/users', { name: 'Fien Freelancer', email: 'fien@freelance.nl', password: 'een-lang-wachtwoord', role: 'freelancer' });

@@ -52,7 +52,7 @@ test('klantfeedback en goedkeuring: melding voor volgers, één keer, ook bij he
   const e = await inbox(edith.client);
   const fb = e.items.filter((n) => n.type === 'feedback');
   assert.equal(fb.length, 1, 'geen dubbele melding bij een herhaald verzoek');
-  assert.match(fb[0].title, /Eva stuurde feedback op Film A \(versie 1\)/);
+  assert.match(fb[0].title, /Eva leverde alle feedback in op Film A \(versie 1\)/);
   assert.equal(fb[0].href, `/video/${A.videoId}?v=${A.versionId}`);
   assert.equal((await inbox(admin)).items.filter((n) => n.type === 'feedback').length, 1);
   assert.equal((await inbox(fien.client)).items.length, 0, 'Fien volgt het project niet');

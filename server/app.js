@@ -22,6 +22,7 @@ const { purgeOldActivity } = require('./activity');
 const { meRoutes } = require('./routes/me');
 const { clientPortalRoutes, clientTeamRoutes } = require('./routes/clients');
 const { createNotifier } = require('./notify');
+const { createMailer } = require('./mail');
 const { freelanceRoutes, freelanceGate } = require('./routes/freelance');
 const { memberRoutes } = require('./routes/members');
 const { startHashBackfill } = require('./filehash');
@@ -124,6 +125,8 @@ function createApp(overrides = {}) {
       version: versionInfo(),
       // Naam van de studio voor het woordmerk in de bovenbalk (Instellingen › Merken).
       studio: require('./client').studioName(db),
+      // Logo van de studio (merk Studio Brutaal) voor de bovenbalk; null als er geen is.
+      studioLogo: (() => { const b = db.prepare("SELECT id FROM brands WHERE slug = 'studio-brutaal'").get(); return b ? require('./client').brandDto(db, b.id).logoUrl : null; })(),
       media: user ? await mediaCheck() : undefined,
       system: user ? {
         storage: storage.status(),
@@ -176,7 +179,9 @@ function createApp(overrides = {}) {
   });
 
   // ---------- Klant (deel-link) ----------
-  const notifier = createNotifier(db, access);
+  // Mailer: in tests vervangbaar (overrides.mailer); anders alleen als SMTP is ingesteld.
+  const mailer = overrides.mailer !== undefined ? overrides.mailer : createMailer(config.smtp);
+  const notifier = createNotifier(db, access, { mailer, publicUrl: config.publicUrl });
   // Afspeelversies op de achtergrond (ook voor oudere versies die er nog geen hebben).
   const variants = createVariants({ db, config, storage });
   if (config.variants !== false) variants.start();

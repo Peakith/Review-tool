@@ -157,6 +157,8 @@ const freePort = () => new Promise((r) => { const s = net.createServer().listen(
     const html = await (await fetch(`${base}/`, { headers: { cookie: t2.cookie() } })).text();
     ok('pagina na de update vast donker (ook met een oude lichte voorkeur)', html.includes('<html lang="nl" data-theme="dark">') && !html.includes('data-theme-pref'));
   }
+  const mmBrand = (await t2.get('/api/brands')).data.find((b) => b.slug === 'moviemates');
+  ok('merknaam Moviemates bijgewerkt naar Moviemates Studio\'s (met meegeleverd logo)', mmBrand?.name === 'Moviemates Studio\'s' && mmBrand.logoUrl === '/shared/brand/moviemates.png', mmBrand?.name);
   const proj = (await t2.get(`/api/projects/${projectId}`)).data;
   ok('bestaand project heeft zonder instellen een automatische omslag', proj.cover?.mode === 'auto' && (await fetch(`${base}${proj.cover.url}`, { headers: { cookie: t2.cookie() } })).status === 200);
   ok('beheerder blijft beheerder na de update', (await t2.get('/api/session')).data.user.role === 'admin' && (await t2.get('/api/storage')).status === 200);

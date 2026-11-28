@@ -232,13 +232,54 @@ function createNotifier(db, access, { mailer = null, publicUrl = '' } = {}) {
     });
   }
 
+  /**
+   * Klantreacties die na `hours` uur nog niet zijn ingeleverd ("Alle feedback ingeleverd" vergeten):
+   * één melding voor het team en, als de klant een e-mailadres gaf, één mail aan de klant. Per
+   * reviewer per versie eenmalig; latere nieuwe reacties krijgen opnieuw een herinnering.
+   */
+  function remindPending({ hours = 24 } = {}) {
+    const cutoff = new Date(Date.now() - hours * 3600_000).toISOString();
+    const groups = db.prepare(`SELECT c.version_id, c.share_link_id, c.reviewer_key, COUNT(*) AS n, MAX(c.author_name) AS name, MAX(c.author_email) AS email
+      FROM comments c JOIN versions ver ON ver.id = c.version_id
+      WHERE c.author_type != 'team' AND c.round_id IS NULL AND c.parent_id IS NULL AND c.reminded_at IS NULL AND c.created_at <= ?
+        AND ver.trashed_at IS NULL AND ver.status IN ('in_review', 'changes_requested')
+      GROUP BY c.version_id, c.share_link_id, c.reviewer_key`).all(cutoff);
+    let n = 0;
+    for (const g of groups) {
+      const ctx = ctxOfVersion(g.version_id);
+      n += send({
+        type: 'feedback', recipients: projectFollowers(ctx.projectId), actorLabel: g.name, projectId: ctx.projectId, videoId: ctx.videoId, versionId: ctx.versionId,
+        title: `${g.name} heeft ${g.n} reactie(s) bij ${ctx.title} (versie ${ctx.number}) nog niet ingeleverd`,
+        body: `Geplaatst, maar na ${hours} uur nog niet op “Alle feedback ingeleverd” gedrukt. De reacties staan al in het feedbackoverzicht.`,
+        key: `pending:${g.version_id}:${g.share_link_id}:${g.reviewer_key}:${cutoff.slice(0, 13)}`,
+      });
+      const link = db.prepare('SELECT token FROM share_links WHERE id = ? AND revoked_at IS NULL').get(g.share_link_id);
+      if (mailer && g.email && link) {
+        const { clientLanguage } = require('./clientportal');
+        const { studioName } = require('./client');
+        const en = clientLanguage(db, db.prepare('SELECT * FROM projects WHERE id = ?').get(ctx.projectId)) === 'en';
+        const studio = studioName(db);
+        const url = publicUrl ? `${publicUrl}/r/${link.token}` : null;
+        const text = en
+          ? [`Hi ${g.name},`, '', `You left ${g.n} comment(s) on “${ctx.title}” (version ${ctx.number}). They are saved and ${studio} can see them.`, 'When you are done, please click “All feedback submitted” so the team knows they can start.', url ? `\n${url}` : '', '', `— ${studio}`]
+          : [`Hoi ${g.name},`, '', `Je hebt ${g.n} reactie(s) geplaatst bij “${ctx.title}” (versie ${ctx.number}). Die zijn bewaard en ${studio} kan ze zien.`, 'Ben je klaar? Klik dan op “Alle feedback ingeleverd”, zodat het team weet dat het aan de slag kan.', url ? `\n${url}` : '', '', `— ${studio}`];
+        Promise.resolve()
+          .then(() => mailer.send({ to: g.email, subject: en ? `Reminder: submit your feedback on ${ctx.title}` : `Herinnering: lever je feedback in bij ${ctx.title}`, text: text.join('\n') }))
+          .catch((err) => console.error('Herinneringsmail versturen mislukt:', err.message));
+      }
+      db.prepare(`UPDATE comments SET reminded_at = ? WHERE version_id = ? AND share_link_id IS ? AND reviewer_key IS ? AND author_type != 'team'
+        AND round_id IS NULL AND reminded_at IS NULL AND created_at <= ?`).run(now(), g.version_id, g.share_link_id, g.reviewer_key, cutoff);
+    }
+    return n;
+  }
+
   /** Een melding mag de eigenlijke actie nooit laten mislukken. */
   function emit(name, args) {
     try { return api[name](args); } catch (err) { console.error(`Melding (${name}) maken mislukt:`, err); return 0; }
   }
 
   const api = { taskAssigned, commentPosted, feedbackSent, approvalGiven, approvalRevoked, deliveryChanged, questionAnswered };
-  return { TYPES, PREFS, emit, send, setFollow, followState, canSee, taskAssigned, commentPosted, feedbackSent, approvalGiven, approvalRevoked, deliveryChanged };
+  return { TYPES, PREFS, emit, send, remindPending, setFollow, followState, canSee, taskAssigned, commentPosted, feedbackSent, approvalGiven, approvalRevoked, deliveryChanged };
 }
 
 module.exports = { createNotifier, TYPES, PREFS };

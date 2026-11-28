@@ -498,7 +498,7 @@ async function projectDialog({ title, project, submitLabel }) {
   const client = h('input', { name: 'clientName', maxlength: '200', placeholder: 'Bijv. Bakkerij Jansen', value: project?.clientName || '' });
   const brands = await api('GET', '/api/brands').catch(() => []);
   const brand = h('select', { name: 'brandId', 'aria-label': 'Merk' },
-    h('option', { value: '' }, 'Geen merk (standaard Studio Review)'),
+    h('option', { value: '' }, 'Standaard (Studio Brutaal)'),
     brands.map((b) => h('option', { value: b.id }, b.name)));
   brand.value = project?.brandId ? String(project.brandId) : '';
   const intro = h('textarea', { name: 'portalIntro', rows: '3', maxlength: '2000', placeholder: 'Bijv. “Hoi! Hier vind je alle video’s voor de voorjaarscampagne. Laat per video je feedback achter.”' });

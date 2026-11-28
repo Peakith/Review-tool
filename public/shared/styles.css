@@ -491,3 +491,8 @@ html.has-pagefull-player, html.has-pagefull-player body { overflow: hidden; }
 .pin-btn[aria-pressed=true] { background: var(--sel-soft); border-color: var(--accent-line); color: var(--sel); }
 .pin-btn[aria-pressed=true] .icon svg { fill: currentColor; }
 .pin-btn.is-compact { width: 34px; padding: 0; justify-content: center; }
+.brand-lockup .brand-icon { display: none; height: 30px; width: 30px; }
+@media (max-width: 640px) {
+  .brand-lockup.has-icon .brand-logo { display: none; }
+  .brand-lockup.has-icon .brand-icon { display: block; }
+}

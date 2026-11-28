@@ -262,16 +262,16 @@ describe('opleveringen en merken', () => {
     const guest = client(srv.base);
     const token = await portalLink();
     await admin.patch(`/api/projects/${projectId}`, { brandId: null });
-    assert.equal((await guest.get(`/api/portal/${token}`)).data.brand, null, 'zonder merk de standaardweergave');
+    assert.equal((await guest.get(`/api/portal/${token}`)).data.brand.slug, 'studio-brutaal', 'zonder gekozen merk: Studio Brutaal (0.11.0)');
     const brands = (await admin.get('/api/brands')).data;
-    assert.deepEqual(brands.map((b) => b.name).sort(), ['Moviemates', 'Studio Brutaal']);
+    assert.deepEqual(brands.map((b) => b.name).sort(), ['Moviemates Studio\'s', 'Studio Brutaal']);
     const mm = brands.find((b) => b.slug === 'moviemates');
     assert.equal((await admin.patch(`/api/projects/${projectId}`, { brandId: mm.id, portalIntro: 'Welkom! Hier vind je alle video’s.' })).status, 200);
     assert.equal((await admin.patch(`/api/projects/${projectId}`, { brandId: 999 })).status, 400);
     assert.equal((await admin.patch(`/api/brands/${mm.id}`, { accentColor: 'rood' })).status, 400);
     assert.equal((await admin.patch(`/api/brands/${mm.id}`, { accentColor: '#1E90FF' })).status, 200);
     let p = (await guest.get(`/api/portal/${token}`)).data;
-    assert.equal(p.brand.name, 'Moviemates');
+    assert.equal(p.brand.name, 'Moviemates Studio\'s');
     assert.equal(p.brand.accent, '#1e90ff');
     assert.equal(p.brand.logoUrl, '/shared/brand/moviemates.png', 'nog geen upload: meegeleverd logo (0.10.0)');
     assert.equal(p.project.intro, 'Welkom! Hier vind je alle video’s.');
@@ -293,7 +293,7 @@ describe('opleveringen en merken', () => {
     assert.equal((await f.patch(`/api/brands/${mm.id}`, { accentColor: '#000000' })).status, 403);
     // De reviewpagina toont hetzelfde merk
     const derived = tokenOf(p.videos[0].href);
-    assert.equal((await guest.get(`/api/review/${derived}`)).data.brand.name, 'Moviemates');
-    assert.equal((await guest.get(`/api/review/${directToken}`)).data.brand.name, 'Moviemates');
+    assert.equal((await guest.get(`/api/review/${derived}`)).data.brand.name, 'Moviemates Studio\'s');
+    assert.equal((await guest.get(`/api/review/${directToken}`)).data.brand.name, 'Moviemates Studio\'s');
   });
 });

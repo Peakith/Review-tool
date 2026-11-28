@@ -123,7 +123,7 @@ brew install node ffmpeg
 - **Klantweergave** op de projectpagina en bij elke video opent dezelfde klantpagina’s, met dezelfde filters op de server, maar alleen-lezen en met een voorbeeldbalk. Zo controleer je precies wat de klant ziet, ook zonder actieve projectlink.
 
 **Merken**
-- **Merken** (beheerders) beheert Studio Brutaal en Moviemates: de merknaam, de accentkleur en het logo (PNG, JPG of WebP tot 2 MB; SVG is bewust niet toegestaan).
+- **Merken** (beheerders) beheert Studio Brutaal en Moviemates Studio's: de merknaam, de accentkleur en het logo (PNG, JPG of WebP tot 2 MB; SVG is bewust niet toegestaan).
   - De pagina toont een live voorbeeld.
   - Zonder logo ziet de klant de naam met initialen.
 - Per project kies je het merk bij **Project bewerken**. Het merk verschijnt in het portaal en op alle reviewpagina’s van dat project.
@@ -322,6 +322,20 @@ brew install node ffmpeg
 - Zonder tekeningen gaat de iPhone direct naar de ingebouwde schermvullende weergave, zoals voorheen.
 - Dit is getest met een nagebootste iPhone-omgeving in Chrome, **niet op een echte iPhone**.
 
+## Bouwronde 10 (0.11.0): standaardmerk, Moviemates Studio's, herinnering en goedkeuringen
+
+- **Standaard Studio Brutaal**: projecten en klanten zonder gekozen merk tonen voortaan Studio Brutaal
+  (logo en naam). Alleen projecten of klanten met het merk **Moviemates Studio's** tonen dat merk.
+- **Moviemates Studio's**: het merk heet nu zo (een eigen gekozen naam blijft staan). Op een smal scherm
+  en in het browsertabblad staat het losse beeldmerk; op een breed scherm het volledige logo.
+- **Herinnering na 24 uur**: heeft een klant reacties geplaatst maar na 24 uur nog niet op “Alle
+  feedback ingeleverd” gedrukt, dan krijgt het team één melding in de inbox (“… nog niet ingeleverd”).
+  Gaf de klant een e-mailadres en is SMTP ingesteld, dan krijgt de klant één herinneringsmail. Eenmalig
+  per klant per versie; ingeleverde feedback krijgt nooit een herinnering. De controle draait elk uur.
+- **Goedkeuringen (intern)**: onder **Project › Oplevering** een overzicht van elke goedkeuring: video,
+  exacte versie, naam, e-mailadres, datum en tijd (met tijdzone), via welke link, en of de goedkeuring
+  later is ingetrokken (wanneer, door wie, met reden). Alleen voor het team, niet voor klanten of freelancers.
+
 ## Bouwronde 9 (0.10.0): logo, feedback inleveren, e-mail, 4K en eigen thumbnails
 
 - **Logo's Studio Brutaal en Moviemates Studio's** meegeleverd: op de klantpagina's van projecten met
@@ -364,7 +378,7 @@ brew install node ffmpeg
 - **Stijl 2** in de hele app: nachtblauwe vlakken (`#0B1424` / `#14233A` / `#1C304C`), primaire knoppen
   `#2563EB` met witte tekst, links/focus/selectie `#7BB4FF`, tekst `#E6EEF9` / `#B5C8E1`, lijnen
   `#29415F`, hoeken 8–12 px. (Sinds 0.9.0 de enige stijl; zie bouwronde 8.)
-  De merken Studio Brutaal en Moviemates op klantpagina's zijn ongewijzigd. Overzicht van wat waar staat:
+  De merken Studio Brutaal en Moviemates Studio's op klantpagina's zijn ongewijzigd. Overzicht van wat waar staat:
   [docs/HERINRICHTING.md](docs/HERINRICHTING.md).
 - **Bovenbalk** in plaats van de zijbalk; versie en systeemstatus klein onderaan.
 - **Projectpagina**: kleine omslag, naam, klant en aantallen, ster om vast te zetten; Personen, Delen,
@@ -545,7 +559,7 @@ Een nieuwe installatie zonder accounts vraagt om een **installatiecode**. Zo kan
 ### Tests
 Alle tests gebruiken eigen, tijdelijke mappen en raken je echte gegevens in `~/Studio Review` niet aan.
 ```bash
-npm test                                                   # 195 servertests (vereist ffmpeg en unzip)
+npm test                                                   # 198 servertests (vereist ffmpeg en unzip)
 CHROME_PATH=/pad/naar/chrome npm run test:browser          # klant- en teamflow in een echte browser (52 controles)
 CHROME_PATH=/pad/naar/chrome npm run test:browser:beheer   # rollen, freelanceraccount, opslag, back-ups, prullenbak, archief (28)
 CHROME_PATH=/pad/naar/chrome npm run test:browser:portaal  # klantportaal (startpagina in vaste volgorde), merk, opleveringen, briefing, desktop + mobiel (52)

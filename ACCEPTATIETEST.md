@@ -74,8 +74,8 @@ Doe dit eerst zelf op je Mac. Wil je het portaal op een tweede apparaat of telef
 
 | # | Doe | Verwacht | ✓ |
 |---|---|---|---|
-| 33 | **Instellingen › Merken** → upload een logo voor Moviemates en pas eventueel de kleur aan. | Het voorbeeld rechts toont direct logo, kleur en knop. | ☐ |
-| 34 | **⋯ › Project bewerken** → kies het merk Moviemates en schrijf een korte introductie. | Bij het project staat een kleurstip met “Moviemates”. | ☐ |
+| 33 | **Instellingen › Merken** → upload een logo voor Moviemates Studio's en pas eventueel de kleur aan. | Het voorbeeld rechts toont direct logo, kleur en knop. | ☐ |
+| 34 | **⋯ › Project bewerken** → kies het merk Moviemates Studio's en schrijf een korte introductie. | Bij het project staat een kleurstip met “Moviemates”. | ☐ |
 | 35 | Geef bij een video **Gegevens → Invullen**: type “Social”, kanaal “Instagram Reels”. | De projectpagina in de **lijstweergave** groepeert per type; bij de video staat “Social · 9:16 · Instagram Reels”. | ☐ |
 | 36 | Tabblad **Briefing**: voeg een tekst toe, een link en een PDF. Deel alleen de link. | Alles staat eerst onder “Alleen intern”; de link verhuist naar “Zichtbaar voor de klant”. | ☐ |
 | 37 | **Delen › Klantportaal (projectlink) → Projectlink maken** en open de link in een privévenster (Safari én Chrome). | Je ziet logo, introductie, alleen gepubliceerde video’s met de gepubliceerde versie, en alleen de gedeelde link. Geen interne PDF, geen concepten, geen goedkeurknop. | ☐ |
@@ -221,7 +221,7 @@ Na de update (zie [UPDATEN.md](UPDATEN.md)), met de aparte testgegevensmap. Gete
 | # | Doe | Verwacht | ✓ |
 |---|---|---|---|
 | 122 | Kijk naar de bovenbalk; open een klantportaal van een project met merk Studio Brutaal. | Het gele Studio Brutaal-logo linksboven, ook bij de klant. | ☐ |
-| 122b | Kies bij een project het merk Moviemates en open het klantportaal. | Het witte Moviemates Studio's-logo linksboven. | ☐ |
+| 122b | Kies bij een project het merk Moviemates Studio's en open het klantportaal. | Het witte Moviemates Studio's-logo linksboven. | ☐ |
 | 123 | Open als klant een video. | “Zo werkt het” is ingeklapt; je kunt hem zelf openklappen. Onder je naam een veld **Je e-mailadres (optioneel)**. | ☐ |
 | 124 | Plaats als klant een reactie en sluit het tabblad **zonder** op de knop te drukken. Open als team **Project › Feedback**. | De reactie staat er, met “Nog niet ingeleverd”. | ☐ |
 | 125 | Open als klant de video opnieuw en klik **Alle feedback ingeleverd** › **Ja, alles ingeleverd**. | Korte bevestiging. Het team krijgt in de inbox “… leverde alle feedback in op …”. | ☐ |
@@ -229,6 +229,16 @@ Na de update (zie [UPDATEN.md](UPDATEN.md)), met de aparte testgegevensmap. Gete
 | 127 | Upload een 4K-video (3840×2160) en wacht tot de afspeelversies klaar zijn (Info › Afspeelversies). Speel af in Safari én Chrome op **Auto**. | Het tandwiel toont “Auto · 4K”. *In Safari niet door ons getest.* | ☐ |
 | 128 | Werkplek › **Info › Thumbnail › Afbeelding uploaden…** en kies een JPG of PNG. | De thumbnail verandert (ook in het projectoverzicht en bij de klant); “Automatisch” zet hem terug. | ☐ |
 | 129 | Vink **Voor alle versies (ook nieuwe)** aan en upload een afbeelding. Upload daarna een nieuwe versie. | Alle versies, ook de nieuwe, hebben die thumbnail. “Automatisch” zet ze allemaal terug. | ☐ |
+
+## P. Korte Mac-test 0.11.0 (± 10 min)
+Met de aparte testgegevensmap. Getest met Chrome op Linux; **niet** op jouw Mac, in Safari of met een echte mailserver.
+
+| # | Doe | Verwacht | ✓ |
+|---|---|---|---|
+| 130 | Open het klantportaal van een project **zonder** gekozen merk. | Het Studio Brutaal-logo. | ☐ |
+| 131 | Kies bij een project het merk **Moviemates Studio's**, open het portaal en maak het venster smal. | Breed: het volledige logo. Smal: alleen het beeldmerk. Het browsertabblad toont het beeldmerk. | ☐ |
+| 132 | Plaats als klant een reactie zonder in te leveren. Wacht 24 uur (of test met een oude reactie). | Eén inboxmelding “… nog niet ingeleverd”; met e-mailadres en SMTP ook één mail aan de klant. | ☐ |
+| 133 | Laat een video goedkeuren via de akkoordlink en open **Project › Oplevering**. | Onder **Goedkeuringen (intern)**: video, versie, naam, e-mail, tijd en “via akkoordlink”. Trek de goedkeuring in (status corrigeren): “Ingetrokken” met reden. | ☐ |
 
 ## Handmatige browsertestlijst
 Automatisch getest (`npm run test:browser`, zie de PR): **Chrome 141 desktop (Linux, headless)** en **Chrome 141 met Pixel 7-emulatie**. Al het andere moet nog met de hand. Voer per browser minstens stappen 8–11, 13, 19–20 en 7 uit.

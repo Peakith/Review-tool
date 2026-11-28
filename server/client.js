@@ -48,9 +48,12 @@ const HEX = /^#[0-9a-f]{6}$/i;
 
 // Meegeleverde logo's per merk; een geüpload logo (Instellingen › Merken) gaat altijd voor.
 const DEFAULT_LOGOS = { 'studio-brutaal': '/shared/brand/studio-brutaal.webp', moviemates: '/shared/brand/moviemates.png' };
+// Los beeldmerk: klein logo op mobiel en icoon in het browsertabblad.
+const DEFAULT_ICONS = { moviemates: '/shared/brand/moviemates-icon.png' };
 
 function brandDto(db, brandId) {
-  const b = brandId ? db.prepare('SELECT * FROM brands WHERE id = ?').get(brandId) : null;
+  // Zonder gekozen merk: Studio Brutaal (de studio zelf). Alleen Moviemates Studio's-projecten wijken af.
+  const b = brandId ? db.prepare('SELECT * FROM brands WHERE id = ?').get(brandId) : db.prepare("SELECT * FROM brands WHERE slug = 'studio-brutaal'").get();
   if (!b) return null;
   return {
     id: b.id,
@@ -60,6 +63,7 @@ function brandDto(db, brandId) {
     // Versie in de URL, zodat een nieuw logo direct zichtbaar is.
     logoUrl: b.logo_key ? `/api/brands/${b.id}/logo?v=${encodeURIComponent(b.updated_at)}` : DEFAULT_LOGOS[b.slug] || null,
     defaultLogo: !b.logo_key && !!DEFAULT_LOGOS[b.slug],
+    iconUrl: DEFAULT_ICONS[b.slug] || null,
   };
 }
 

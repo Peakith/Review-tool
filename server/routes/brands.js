@@ -12,7 +12,7 @@ const { LOGO_MAX_BYTES, sniff, safeFileHeaders } = require('../files');
 
 const LOGO_MIME = { png: 'image/png', jpeg: 'image/jpeg', webp: 'image/webp' };
 
-/** Merken (Studio Brutaal, Moviemates): naam, accentkleur en logo voor de klantweergave. */
+/** Merken (Studio Brutaal, Moviemates Studio's): naam, accentkleur en logo voor de klantweergave. */
 function brandRoutes(router, db, config, { access, storage }) {
   const getBrand = (id) => {
     const b = db.prepare('SELECT * FROM brands WHERE id = ?').get(intParam(id));

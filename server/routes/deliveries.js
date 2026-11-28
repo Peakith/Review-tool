@@ -210,6 +210,18 @@ function deliveryTeamRoutes(router, db, config, { access, storage, notifier }) {
       myLevel: level,
       archived: !!p.archived_at,
       active: activeDeliveries(db, p.id).map(deliveryRow),
+      // Intern bewijs van elke goedkeuring: wie, welk e-mailadres, wanneer, welke exacte versie en via welke link.
+      approvals: db.prepare(`SELECT a.*, ver.number, ver.id AS version_id, v.id AS video_id, v.title, s.role AS link_role, s.client_link_id
+          FROM approvals a JOIN versions ver ON ver.id = a.version_id JOIN videos v ON v.id = ver.video_id LEFT JOIN share_links s ON s.id = a.share_link_id
+          WHERE v.project_id = ? ORDER BY a.created_at DESC, a.id DESC`).all(p.id).map((a) => {
+        const left = db.prepare("SELECT created_at, actor_label, note FROM status_events WHERE version_id = ? AND to_status != 'approved' AND created_at >= ? ORDER BY id LIMIT 1").get(a.version_id, a.created_at);
+        return {
+          videoId: a.video_id, videoTitle: a.title, versionId: a.version_id, versionNumber: a.number,
+          name: a.approver_name, email: a.approver_email, at: a.created_at,
+          via: a.client_link_id ? 'persoonlijke portaallink' : a.link_role === 'approver' ? 'akkoordlink' : 'reviewlink',
+          revoked: left ? { at: left.created_at, by: left.actor_label, note: left.note } : null,
+        };
+      }),
       history: all.map(deliveryRow),
       // Links alleen voor wie mag delen: de URL geeft klanttoegang.
       link: mayShare ? linkDto(req, activeLink(p.id)) : null,

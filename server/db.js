@@ -479,6 +479,8 @@ const COLUMNS = [
   ['comments', 'timecode_end', 'REAL'],
   // Optioneel e-mailadres van een klant, voor een mail als het team zichtbaar antwoordt (0.10.0).
   ['comments', 'author_email', 'TEXT'],
+  // Herinnering verstuurd voor niet-ingeleverde klantreacties (na 24 uur, eenmalig) (0.11.0).
+  ['comments', 'reminded_at', 'TEXT'],
   ['comments', 'annotation', 'TEXT'],
   // Bouwronde 4: definitieve opleveringen.
   ['projects', 'delivery_note', "TEXT NOT NULL DEFAULT ''"],
@@ -520,7 +522,7 @@ const COLUMNS = [
 
 const DEFAULT_BRANDS = [
   ['studio-brutaal', 'Studio Brutaal', '#ff6a3d'],
-  ['moviemates', 'Moviemates', '#38c6b8'],
+  ['moviemates', 'Moviemates Studio\'s', '#38c6b8'],
 ];
 
 /** Eenmalige stappen; elke stap draait precies één keer per database. */
@@ -528,6 +530,8 @@ const ONCE = {
   // Vóór deze versie zag de klant álle teamreacties op een gedeelde versie. Losse teamnotities
   // worden nu intern; antwoorden van het team op een klantreactie blijven zichtbaar voor de klant.
   'comments-internal-v1': (db) => db.exec("UPDATE comments SET internal = 1 WHERE author_type = 'team' AND parent_id IS NULL"),
+  // 0.11.0: officiële naam. Alleen als de naam nog de oude standaard is (een eigen naam blijft staan).
+  'brands-moviemates-name-v1': (db) => db.prepare("UPDATE brands SET name = 'Moviemates Studio''s' WHERE slug = 'moviemates' AND name = 'Moviemates'").run(),
   'brands-v1': (db) => {
     const at = new Date().toISOString();
     for (const [slug, name, color] of DEFAULT_BRANDS) {

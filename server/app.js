@@ -231,6 +231,7 @@ function createApp(overrides = {}) {
   const runCleanup = () => uploads.cleanupExpired().then((r) => {
     if (r.removed || r.orphans) console.log(`Opruimen: ${r.removed} verlopen upload(s) en ${r.orphans} los(se) bestand(en) verwijderd`);
     cleanupActivity();
+    try { notifier.remindPending(); } catch (err) { console.error('Herinneringen maken mislukt:', err); }
   }).catch((err) => console.error('Opruimen van uploads mislukt:', err));
   const cleanupTimer = setInterval(runCleanup, config.cleanupIntervalMinutes * 60_000);
   cleanupTimer.unref();

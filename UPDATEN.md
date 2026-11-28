@@ -5,6 +5,20 @@ Vanaf versie 0.2.0 staan programma en gegevens los van elkaar:
 - **Programma**: de uitgepakte map. Bij elke update komt er een nieuwe.
 - **Gegevens**: `~/Studio Review/` met daarin `gegevens/`, `backups/` en `instellingen.env`. Deze map blijft gewoon staan.
 
+## Van 0.10.0 naar 0.11.0 (bouwronde 10: standaardmerk, Moviemates Studio's, herinnering, goedkeuringen)
+
+Zelfde werkwijze als hieronder: **eerst een back-up maken en controleren**, app stoppen, nieuwe ZIP in
+een nieuwe map uitpakken, starten met `Start Studio Review.command`, tabblad verversen (onderaan
+**Studio Review 0.11.0**). Een gewone update maakt geen klantlinks ongeldig.
+
+**Internet:** geen nieuwe onderdelen ten opzichte van 0.10.0. Had je 0.10.0 met internet gestart, dan
+werkt de update ook zonder internet.
+
+**Wat er bij de eerste start gebeurt:** het merk “Moviemates” krijgt de naam “Moviemates Studio's”
+(alleen als je de naam niet zelf had aangepast). De database krijgt één extra kolom (herinnering
+verstuurd). Klantreacties die al ouder zijn dan 24 uur en nog niet zijn ingeleverd, geven bij de eerste
+controle direct een herinnering.
+
 ## Van 0.9.0 naar 0.10.0 (bouwronde 9: logo, feedback inleveren, e-mail, 4K, eigen thumbnails)
 
 Alleen een nieuwe programmamap. Je gegevens in `~/Studio Review` (of je eigen `DATA_DIR`) blijven

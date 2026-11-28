@@ -3,7 +3,7 @@
 import { protectionBadges, protectionButton } from './linkprotect.js';
 import {
   h, mount, icon, button, busy, api, apiWithRetry, toast, openDialog, confirmDialog, field, emptyState, errorState,
-  formatDate, relativeDate, formatBytes, plural, skeletonRows, copyText, newRequestId, draftStore,
+  formatDate, formatDateZone, relativeDate, formatBytes, plural, skeletonRows, copyText, newRequestId, draftStore,
 } from '/shared/util.js';
 import { can } from './admin.js';
 
@@ -38,7 +38,8 @@ export async function viewDeliveries({ project, host, onCount }) {
       activeSection(),
       noteSection(),
       mayShare ? linkSection() : null,
-      historySection());
+      historySection(),
+      approvalsSection());
     const pre = Number(params.get('vrijgeven'));
     if (pre && mayShare && !archived) {
       params.delete('vrijgeven');
@@ -56,6 +57,20 @@ export async function viewDeliveries({ project, host, onCount }) {
         icon: 'package', compact: true, title: 'Nog niets vrijgegeven',
         text: 'Zodra de akkoordgever een versie heeft goedgekeurd, kun je hem hier definitief vrijgeven. De klant ziet hem dan op de opleverpagina.',
       })));
+  }
+
+  /** Intern: elke goedkeuring als bewijs (niet zichtbaar voor de klant). */
+  function approvalsSection() {
+    const rows = data.approvals || [];
+    return h('section', { class: 'dl-section', 'aria-labelledby': 'dl-approvals' },
+      h('h2', { id: 'dl-approvals', class: 'dl-head' }, 'Goedkeuringen (intern)', h('span', { class: 'seg-count' }, rows.length)),
+      rows.length ? h('div', { class: 'dl-list approvals-list' }, rows.map((a) => h('div', { class: 'dl-row approval-row' },
+        h('div', { class: 'dl-main' },
+          h('div', { class: 'dl-title' }, h('a', { href: `/video/${a.videoId}?v=${a.versionId}`, 'data-nav': true, title: a.videoTitle }, a.videoTitle), h('span', { class: 'ver-chip' }, `Versie ${a.versionNumber}`),
+            a.revoked ? h('span', { class: 'badge badge-warn' }, icon('history'), 'Ingetrokken') : h('span', { class: 'badge badge-ok' }, icon('checkCircle'), 'Goedgekeurd')),
+          h('div', { class: 'small' }, `${a.name} · ${a.email} · ${formatDateZone(a.at)} · via ${a.via}`),
+          a.revoked ? h('div', { class: 'small muted' }, `Ingetrokken op ${formatDateZone(a.revoked.at)} door ${a.revoked.by}${a.revoked.note ? `: “${a.revoked.note}”` : ''}`) : null))))
+        : h('p', { class: 'small muted' }, 'Nog geen goedkeuringen in dit project. Elke goedkeuring komt hier te staan met naam, e-mailadres, datum en tijd, exacte versie en de gebruikte link.'));
   }
 
   function activeRow(d) {

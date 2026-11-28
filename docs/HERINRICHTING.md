@@ -3,6 +3,15 @@
 Alle bestaande functies blijven bestaan en vindbaar; oude adressen blijven werken. Rollen en rechten:
 [ROLLEN.md](ROLLEN.md).
 
+## Bouwronde 10 (0.11.0)
+
+| Was (0.10.0) | Wordt (0.11.0) |
+|---|---|
+| Project zonder merk: neutrale Studio Review-weergave | Studio Brutaal (logo en naam); keuze heet “Standaard (Studio Brutaal)” |
+| Merk “Moviemates” | “Moviemates Studio's”, met beeldmerk op mobiel en in het tabblad |
+| — | Teammelding (en mail aan de klant) als feedback na 24 uur nog niet is ingeleverd |
+| Goedkeuringen alleen in Info › Geschiedenis en Activiteit | Ook als overzicht in **Project › Oplevering › Goedkeuringen (intern)** |
+
 ## Bouwronde 9 (0.10.0): wat er veranderd is en waar het staat
 
 | Was (0.9.0) | Wordt (0.10.0) |
@@ -37,7 +46,7 @@ Alle bestaande functies blijven bestaan en vindbaar; oude adressen blijven werke
 | Tekst / ondersteunend | `#E6EEF9` / `#B5C8E1` | 15,8 : 1 / 10,8 : 1 |
 | Randen | `#29415F` | — |
 
-De merkkleur van Studio Brutaal of Moviemates kleurt nu alleen het merkteken (logo of initialen). Knoppen en links blijven op elke klantpagina in de vaste stijl. Logo's en de merkkeuze per project blijven ongewijzigd.
+De merkkleur van Studio Brutaal of Moviemates Studio's kleurt nu alleen het merkteken (logo of initialen). Knoppen en links blijven op elke klantpagina in de vaste stijl. Logo's en de merkkeuze per project blijven ongewijzigd.
 
 ### Wat er verplaatst of veranderd is
 
@@ -63,7 +72,7 @@ De merkkleur van Studio Brutaal of Moviemates kleurt nu alleen het merkteken (lo
 ## Bouwronde 7 (0.8.0): stijl 2 — nachtblauw met blauwe accenten
 
 Gekozen stijl, toegepast op de hele app (team, freelancer, klant). In 0.8.0 bleef Licht/Donker/Systeem
-bestaan; sinds 0.9.0 is stijl 2 de enige stijl (zie hierboven). De merken Studio Brutaal en Moviemates
+bestaan; sinds 0.9.0 is stijl 2 de enige stijl (zie hierboven). De merken Studio Brutaal en Moviemates Studio's
 (logo en accentkleur in **Instellingen › Merken**) blijven ongewijzigd op de klantpagina's.
 
 | Gebruik | Donker (stijl 2) | Contrast |

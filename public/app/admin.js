@@ -458,7 +458,7 @@ export async function viewBrands(ctx) {
     ctx.session.user.isAdmin ? h('section', { class: 'card' }, h('h2', { class: 'card-title' }, 'Naam van de studio'),
       h('p', { class: 'small muted' }, 'Zo staat de studio bij de klant, bijvoorbeeld in “Bij Studio Brutaal” op de startpagina.'),
       h('div', { class: 'inline-form' }, studioInput, studioSave)) : null,
-    h('div', { class: 'notice notice-info' }, icon('info'), h('span', {}, 'Kies per project een merk via ', h('strong', {}, 'Project bewerken'), '. De klant ziet het in het klantportaal en op de reviewpagina’s. De opbouw van de pagina is voor elk merk gelijk; zonder merk ziet de klant de standaard Studio Review-weergave.')),
+    h('div', { class: 'notice notice-info' }, icon('info'), h('span', {}, 'Kies per project een merk via ', h('strong', {}, 'Project bewerken'), '. De klant ziet het in het klantportaal en op de reviewpagina’s. De opbouw van de pagina is voor elk merk gelijk; zonder gekozen merk ziet de klant Studio Brutaal.')),
     brands.map((b) => brandCard(ctx, b))));
 }
 

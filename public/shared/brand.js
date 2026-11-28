@@ -51,6 +51,11 @@ export function applyBrand(brand, target = document.documentElement) {
     if (vars) target.style.setProperty(k, vars[k]); else target.style.removeProperty(k);
   }
   target.dataset.brand = brand?.slug || '';
+  // Icoon in het browsertabblad: het beeldmerk van het merk, anders het standaardicoon.
+  if (target === document.documentElement) {
+    const link = document.querySelector('link[rel="icon"]');
+    if (link) { link.href = brand?.iconUrl || '/favicon.svg'; link.type = brand?.iconUrl ? 'image/png' : 'image/svg+xml'; }
+  }
 }
 
 /** Logo of naammarkering in de kop. Zonder merk: het neutrale Studio Review-merkteken. */
@@ -62,7 +67,9 @@ export function brandMark(brand, { size = 'md' } = {}) {
     const img = h('img', { class: 'brand-logo', src: brand.logoUrl, alt: brand.name });
     // Laadt het logo niet, dan alsnog de naam tonen.
     img.addEventListener('error', () => img.replaceWith(nameMark(brand)));
-    return h('span', { class: `brand-lockup brand-${size}` }, img);
+    // Op een smal scherm het losse beeldmerk (als het merk er een heeft), anders het volledige logo.
+    return h('span', { class: `brand-lockup brand-${size}${brand.iconUrl ? ' has-icon' : ''}` }, img,
+      brand.iconUrl ? h('img', { class: 'brand-icon', src: brand.iconUrl, alt: brand.name }) : null);
   }
   return h('span', { class: `brand-lockup brand-${size}` }, nameMark(brand));
 }

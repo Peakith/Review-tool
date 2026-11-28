@@ -110,7 +110,7 @@ function logo() {
   await page.click('text=Eerste project aanmaken');
   await page.fill('dialog input[name=name]', 'Voorjaarscampagne 2026');
   await page.fill('dialog input[name=clientName]', 'Bakkerij Jansen');
-  await page.selectOption('dialog select[name=brandId]', { label: 'Moviemates' });
+  await page.selectOption('dialog select[name=brandId]', { label: 'Moviemates Studio\'s' });
   await page.fill('dialog textarea[name=portalIntro]', 'Hoi! Hier vind je alle video’s voor de voorjaarscampagne. Bekijk ze, laat per video je opmerkingen achter en verstuur je feedback.');
   await page.click('dialog button:has-text("Project aanmaken")');
   await page.waitForSelector('.dropzone-big');

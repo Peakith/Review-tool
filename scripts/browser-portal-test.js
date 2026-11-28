@@ -95,10 +95,11 @@ function logo() {
   await page.goto(`${BASE}/merken`);
   await page.waitForSelector('.brand-card');
   const mmCard = page.locator('.brand-card', { hasText: 'Moviemates' });
-  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), mmCard.locator('button:has-text("Logo uploaden")').click()]);
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), mmCard.locator('button:has-text("Ander logo")').click()]);
   await chooser.setFiles(files.logo);
-  await mmCard.locator('img.logo-thumb').waitFor();
-  check('merk: logo geüpload via de merkenpagina', await mmCard.locator('.brand-preview img.brand-logo').isVisible());
+  // Er staat al een meegeleverd logo; wacht op het geüploade (eigen adres onder /api/brands/).
+  await mmCard.locator('img.logo-thumb[src*="/api/brands/"]').waitFor();
+  check('merk: logo geüpload via de merkenpagina (gaat voor het meegeleverde)', /\/api\/brands\//.test(await mmCard.locator('.brand-preview img.brand-logo').getAttribute('src')));
   const sbCard = page.locator('.brand-card', { hasText: 'Studio Brutaal' });
   // 0.10.0: Studio Brutaal heeft een meegeleverd logo (zonder upload).
   check('Studio Brutaal: meegeleverd logo in het voorbeeld', /studio-brutaal\.webp/.test(await sbCard.locator('.brand-preview img.brand-logo').getAttribute('src')) && await sbCard.locator('text=Meegeleverd logo').isVisible());

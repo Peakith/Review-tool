@@ -324,8 +324,9 @@ brew install node ffmpeg
 
 ## Bouwronde 9 (0.10.0): logo, feedback inleveren, e-mail, 4K en eigen thumbnails
 
-- **Logo Studio Brutaal** meegeleverd: in de bovenbalk (team en freelancer) en op de klantpagina's van
-  projecten met het merk Studio Brutaal. Een eigen upload onder **Instellingen › Merken** gaat voor.
+- **Logo's Studio Brutaal en Moviemates Studio's** meegeleverd: op de klantpagina's van projecten met
+  dat merk; het Studio Brutaal-logo ook in de bovenbalk (team en freelancer). Een eigen upload onder
+  **Instellingen › Merken** gaat voor.
 - **Feedback direct zichtbaar**: klantreacties worden meteen bewaard en staan direct in de werkplek én in
   **Project › Feedback** (met “Nog niet ingeleverd”), ook als de klant de pagina sluit. De knop onderaan
   heet nu **Alle feedback ingeleverd**; pas dan krijgt het team een melding (“… leverde alle feedback in”).

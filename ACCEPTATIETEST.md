@@ -221,6 +221,7 @@ Na de update (zie [UPDATEN.md](UPDATEN.md)), met de aparte testgegevensmap. Gete
 | # | Doe | Verwacht | ✓ |
 |---|---|---|---|
 | 122 | Kijk naar de bovenbalk; open een klantportaal van een project met merk Studio Brutaal. | Het gele Studio Brutaal-logo linksboven, ook bij de klant. | ☐ |
+| 122b | Kies bij een project het merk Moviemates en open het klantportaal. | Het witte Moviemates Studio's-logo linksboven. | ☐ |
 | 123 | Open als klant een video. | “Zo werkt het” is ingeklapt; je kunt hem zelf openklappen. Onder je naam een veld **Je e-mailadres (optioneel)**. | ☐ |
 | 124 | Plaats als klant een reactie en sluit het tabblad **zonder** op de knop te drukken. Open als team **Project › Feedback**. | De reactie staat er, met “Nog niet ingeleverd”. | ☐ |
 | 125 | Open als klant de video opnieuw en klik **Alle feedback ingeleverd** › **Ja, alles ingeleverd**. | Korte bevestiging. Het team krijgt in de inbox “… leverde alle feedback in op …”. | ☐ |

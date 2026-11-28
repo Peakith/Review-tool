@@ -47,7 +47,7 @@ function videoMeta(video, version) {
 const HEX = /^#[0-9a-f]{6}$/i;
 
 // Meegeleverde logo's per merk; een geüpload logo (Instellingen › Merken) gaat altijd voor.
-const DEFAULT_LOGOS = { 'studio-brutaal': '/shared/brand/studio-brutaal.webp' };
+const DEFAULT_LOGOS = { 'studio-brutaal': '/shared/brand/studio-brutaal.webp', moviemates: '/shared/brand/moviemates.png' };
 
 function brandDto(db, brandId) {
   const b = brandId ? db.prepare('SELECT * FROM brands WHERE id = ?').get(brandId) : null;

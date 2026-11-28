@@ -273,7 +273,7 @@ describe('opleveringen en merken', () => {
     let p = (await guest.get(`/api/portal/${token}`)).data;
     assert.equal(p.brand.name, 'Moviemates');
     assert.equal(p.brand.accent, '#1e90ff');
-    assert.equal(p.brand.logoUrl, null, 'nog geen logo: nette standaard (naam)');
+    assert.equal(p.brand.logoUrl, '/shared/brand/moviemates.png', 'nog geen upload: meegeleverd logo (0.10.0)');
     assert.equal(p.project.intro, 'Welkom! Hier vind je alle video’s.');
     // Logo: SVG en nep-PNG geweigerd, echte PNG geaccepteerd
     const put = (body, type) => fetch(`${srv.base}/api/brands/${mm.id}/logo`, { method: 'PUT', headers: { cookie: admin.cookie(), 'x-requested-with': 'review-tool', 'content-type': type }, body });
@@ -283,6 +283,7 @@ describe('opleveringen en merken', () => {
     assert.equal((await put(png, 'image/png')).status, 200);
     assert.equal((await put(Buffer.alloc(3 * 1024 * 1024, 1), 'image/png')).status, 413);
     p = (await guest.get(`/api/portal/${token}`)).data;
+    assert.match(p.brand.logoUrl, /^\/api\/brands\//, 'geüpload logo gaat voor het meegeleverde');
     const logo = await fetch(`${srv.base}${p.brand.logoUrl}`);
     assert.equal(logo.status, 200);
     assert.equal(logo.headers.get('content-type'), 'image/png');

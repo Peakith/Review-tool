@@ -142,7 +142,7 @@ function mp4(name, { size = '1920x1080', seconds = 8, freq = 440, pattern = 'tes
   await page.route('**/delivery-note', (route) => { if (failOnce) { failOnce = false; return route.abort(); } return route.continue(); });
   await page.click('button:has-text("Tekst opslaan")');
   await page.waitForSelector('.toast:has-text("bewaard")');
-  check('oplevertekst: bij een fout blijft de tekst staan', (await page.inputValue('.dl-card textarea')) === note);
+  check('oplevertekst: bij een fout blijft de tekst staan', (await page.inputValue('.dl-card textarea')) === note, (await page.inputValue('.dl-card textarea')).slice(0, 60));
   await page.click('button:has-text("Tekst opslaan")');
   await page.waitForSelector('.toast:has-text("Oplevertekst opgeslagen")');
   await page.unroute('**/delivery-note');
@@ -155,6 +155,7 @@ function mp4(name, { size = '1920x1080', seconds = 8, freq = 440, pattern = 'tes
   const othersText = await page.textContent('.dl-others');
   check('opleverlink: toont welke andere links nog toegang geven', /Klantportaal/.test(othersText) && /Akkoordlinks/.test(othersText), othersText.slice(0, 160));
   await shot(page, '82-team-oplevering', { fullPage: true });
+  check('goedkeuringen (intern): naam, e-mail, versie en link', /Versie 1[\s\S]*Joris Bakker · joris@fietsfabriek\.nl · .* · via akkoordlink/.test(await page.textContent('#dl-approvals + .approvals-list')));
 
   // ---------- A2. Klant: opleverpagina en download ----------
   const maxId = () => server.db.prepare('SELECT COALESCE(MAX(id), 0) AS n FROM client_activity').get().n;
@@ -164,7 +165,7 @@ function mp4(name, { size = '1920x1080', seconds = 8, freq = 440, pattern = 'tes
   const card = await cp.textContent('.d-item');
   check('opleverpagina: titel, type/kanaal, formaat, grootte, versie en datum', /Zomerlijn — Hoofdfilm/.test(card) && /Hoofdvideo · 16:9 · YouTube en website/.test(card) && /MP4 · [\d,.]+ (KB|MB)/.test(card) && /Versie\s*1/.test(card) && /Vrijgegeven/.test(card), card);
   // 0.10.0: Studio Brutaal toont het meegeleverde logo (alt-tekst) in plaats van de naam als tekst.
-  check('opleverpagina: branding en oplevertekst', (await cp.getAttribute('.p-header img.brand-logo', 'alt')) === 'Studio Brutaal' && (await cp.textContent('.p-hero')).includes('Veel succes'));
+  check('opleverpagina: branding en oplevertekst', (await cp.getAttribute('.p-header img.brand-logo', 'alt')) === 'Studio Brutaal' && (await cp.textContent('.p-hero')).includes('Veel succes'), `${await cp.getAttribute('.p-header img.brand-logo', 'alt')} | ${(await cp.textContent('.p-hero')).slice(0, 80)}`);
   await shot(cp, '83-klant-opleverpagina', { fullPage: true });
   const [download] = await Promise.all([cp.waitForEvent('download'), cp.click('.d-download')]);
   const saved = path.join(S, 'download.mp4');

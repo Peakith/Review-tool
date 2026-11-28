@@ -64,7 +64,7 @@ export async function viewDeliveries({ project, host, onCount }) {
     const rows = data.approvals || [];
     return h('section', { class: 'dl-section', 'aria-labelledby': 'dl-approvals' },
       h('h2', { id: 'dl-approvals', class: 'dl-head' }, 'Goedkeuringen (intern)', h('span', { class: 'seg-count' }, rows.length)),
-      rows.length ? h('div', { class: 'dl-list approvals-list' }, rows.map((a) => h('div', { class: 'dl-row approval-row' },
+      rows.length ? h('div', { class: 'dl-list approvals-list' }, rows.map((a) => h('div', { class: 'approval-row' },
         h('div', { class: 'dl-main' },
           h('div', { class: 'dl-title' }, h('a', { href: `/video/${a.videoId}?v=${a.versionId}`, 'data-nav': true, title: a.videoTitle }, a.videoTitle), h('span', { class: 'ver-chip' }, `Versie ${a.versionNumber}`),
             a.revoked ? h('span', { class: 'badge badge-warn' }, icon('history'), 'Ingetrokken') : h('span', { class: 'badge badge-ok' }, icon('checkCircle'), 'Goedgekeurd')),

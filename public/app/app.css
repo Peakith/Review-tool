@@ -1268,3 +1268,5 @@ dialog.palette { border: 1px solid var(--line-2); border-top: 1px solid var(--li
 .project-cover-box.is-head .cover-edit span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .brand-logo-top { display: block; height: 22px; width: auto; }
 .check-row { display: inline-flex; align-items: center; gap: 6px; color: var(--text-2); cursor: pointer; }
+.approval-row { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.approval-row .dl-title { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }

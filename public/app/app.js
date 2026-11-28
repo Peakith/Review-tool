@@ -1227,7 +1227,7 @@ async function viewVideo(id) {
   const refresh = () => route();
   const panels = {
     comments: h('div', { class: 'tabpanel tabpanel-comments', role: 'tabpanel', id: 'tabpanel-comments', 'aria-labelledby': 'tab-comments' },
-      h('div', { class: 'panel-toolbar' }, filterBar), commentsEl,
+      h('div', { class: 'panel-toolbar' }, filterBar), earlierFeedback(video, version), commentsEl,
       may('view') ? h('div', { class: 'panel-composer' }, composer.el)
         : h('p', { class: 'panel-note small muted' }, icon('eye'), archived ? 'Gearchiveerd: alleen bekijken.' : 'Je bent Meekijker in dit project: je kunt alles bekijken, maar niet reageren of wijzigen.')),
     versions: h('div', { class: 'tabpanel', role: 'tabpanel', id: 'tabpanel-versions', 'aria-labelledby': 'tab-versions' }, h('div', { class: 'panel-scroll' }, versionsList(video, version))),
@@ -1304,6 +1304,19 @@ async function viewVideo(id) {
     if (document.visibilityState === 'visible' && !document.querySelector('.reply-box:not([hidden]) textarea, dialog[open]')) reloadComments().catch(() => {});
   }, 30_000);
   cleanup = () => { clearInterval(poll); player.destroy(); composer.destroy(); };
+}
+
+/**
+ * Intern terugvinden: staat er op een eerdere versie nog open klantfeedback, dan staat dat boven de
+ * reacties, met een link naar die versie en naar alle feedback van deze video.
+ */
+function earlierFeedback(video, version) {
+  const earlier = video.versions.filter((v) => v.number < version.number && v.openComments > 0);
+  if (!earlier.length) return null;
+  return h('div', { class: 'notice notice-info earlier-feedback small' }, icon('history'),
+    h('span', {}, 'Nog open klantfeedback op ',
+      earlier.map((v, i) => [i ? ', ' : '', h('a', { href: `/video/${video.id}?v=${v.id}`, 'data-nav': true }, `versie ${v.number} (${v.openComments})`)]),
+      '. ', h('a', { href: `/projecten/${video.project.id}/feedback?video=${video.id}&status=all`, 'data-nav': true }, 'Alle feedback van deze video')));
 }
 
 const KIND_LABELS = { main: 'Hoofdvideo', teaser: 'Teaser', cutdown: 'Cutdown', social: 'Social', other: 'Overig' };

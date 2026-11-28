@@ -165,6 +165,23 @@ function clientTeamRoutes(router, db, config, { access }) {
         publishedCount: db.prepare(`SELECT COUNT(DISTINCT v.id) AS n FROM videos v JOIN versions ver ON ver.video_id = v.id
           WHERE v.project_id = ? AND v.trashed_at IS NULL AND ver.shared_at IS NOT NULL AND ver.trashed_at IS NULL`).get(p.id).n,
       })),
+      // Status per video (laatste gedeelde versie): waar staat alles voor deze klant?
+      overview: projects.filter(({ project: p }) => !p.archived_at).flatMap(({ project: p }) => db.prepare('SELECT * FROM videos WHERE project_id = ? AND trashed_at IS NULL AND archived_at IS NULL ORDER BY created_at').all(p.id).map((v) => {
+        const ver = sharedVersions(db, v.id)[0];
+        if (!ver) return null;
+        const released = db.prepare('SELECT ver.number FROM deliveries d JOIN versions ver ON ver.id = d.version_id WHERE d.video_id = ? AND d.withdrawn_at IS NULL').get(v.id);
+        const group = released ? 'delivered' : ver.status === 'approved' ? 'approved' : ver.status === 'changes_requested' ? 'team' : 'client';
+        const round = ver.round_id ? db.prepare('SELECT deadline_at FROM review_rounds WHERE id = ?').get(ver.round_id) : null;
+        const approval = db.prepare('SELECT approver_name, created_at FROM approvals WHERE version_id = ? ORDER BY id DESC LIMIT 1').get(ver.id);
+        return {
+          projectId: p.id, projectName: p.name, videoId: v.id, title: v.title, versionNumber: ver.number, group,
+          deadline: group === 'client' ? round?.deadline_at || null : null,
+          // Geplaatst maar nog niet ingeleverd ("Alle feedback ingeleverd" nog niet gedrukt).
+          pending: db.prepare("SELECT COUNT(*) AS n FROM comments WHERE version_id = ? AND author_type != 'team' AND parent_id IS NULL AND round_id IS NULL").get(ver.id).n,
+          approval: approval && ['approved', 'delivered'].includes(group) ? { name: approval.approver_name, at: approval.created_at } : null,
+          released: released ? released.number : null,
+        };
+      }).filter(Boolean)),
       // Projecten die alleen een beheerder ziet, worden voor anderen niet genoemd.
       hiddenProjects: req.user.isAdmin ? 0 : db.prepare('SELECT COUNT(*) AS n FROM projects WHERE client_id = ? AND trashed_at IS NULL').get(c.id).n - projects.length,
       assignable,

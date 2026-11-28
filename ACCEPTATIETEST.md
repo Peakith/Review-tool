@@ -240,6 +240,13 @@ Met de aparte testgegevensmap. Getest met Chrome op Linux; **niet** op jouw Mac,
 | 132 | Plaats als klant een reactie zonder in te leveren. Wacht 24 uur (of test met een oude reactie). | Eén inboxmelding “… nog niet ingeleverd”; met e-mailadres en SMTP ook één mail aan de klant. | ☐ |
 | 133 | Laat een video goedkeuren via de akkoordlink en open **Project › Oplevering**. | Onder **Goedkeuringen (intern)**: video, versie, naam, e-mail, tijd en “via akkoordlink”. Trek de goedkeuring in (status corrigeren): “Ingetrokken” met reden. | ☐ |
 
+## Q. Korte Mac-test 0.12.0 (± 5 min)
+
+| # | Doe | Verwacht | ✓ |
+|---|---|---|---|
+| 134 | Open **Klanten › een klant** met meerdere gedeelde video's. | Bovenaan **Status per video** met Wacht op klant, Feedback binnen, Goedgekeurd en Opgeleverd. | ☐ |
+| 135 | Upload een nieuwe versie van een video waarop de klant feedback gaf, en open die versie. | Boven de reacties: “Nog open klantfeedback op versie 1 (x)” met links. | ☐ |
+
 ## Handmatige browsertestlijst
 Automatisch getest (`npm run test:browser`, zie de PR): **Chrome 141 desktop (Linux, headless)** en **Chrome 141 met Pixel 7-emulatie**. Al het andere moet nog met de hand. Voer per browser minstens stappen 8–11, 13, 19–20 en 7 uit.
 

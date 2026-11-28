@@ -5,6 +5,11 @@ Vanaf versie 0.2.0 staan programma en gegevens los van elkaar:
 - **Programma**: de uitgepakte map. Bij elke update komt er een nieuwe.
 - **Gegevens**: `~/Studio Review/` met daarin `gegevens/`, `backups/` en `instellingen.env`. Deze map blijft gewoon staan.
 
+## Van 0.11.0 naar 0.12.0 (bouwronde 11: status per klant, feedback van eerdere versies)
+
+Zelfde werkwijze: **eerst een back-up**, app stoppen, nieuwe ZIP in een nieuwe map, starten, verversen
+(onderaan **Studio Review 0.12.0**). Geen nieuwe onderdelen, geen wijzigingen aan de database.
+
 ## Van 0.10.0 naar 0.11.0 (bouwronde 10: standaardmerk, Moviemates Studio's, herinnering, goedkeuringen)
 
 Zelfde werkwijze als hieronder: **eerst een back-up maken en controleren**, app stoppen, nieuwe ZIP in

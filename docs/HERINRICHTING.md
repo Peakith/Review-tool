@@ -3,6 +3,13 @@
 Alle bestaande functies blijven bestaan en vindbaar; oude adressen blijven werken. Rollen en rechten:
 [ROLLEN.md](ROLLEN.md).
 
+## Bouwronde 11 (0.12.0)
+
+| Nieuw | Waar |
+|---|---|
+| Status per video voor een klant | **Klanten › klant**, bovenaan |
+| Open klantfeedback van eerdere versies | Werkplek van een nieuwere versie, tab **Reacties**, boven de lijst |
+
 ## Bouwronde 10 (0.11.0)
 
 | Was (0.10.0) | Wordt (0.11.0) |

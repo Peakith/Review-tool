@@ -322,6 +322,18 @@ brew install node ffmpeg
 - Zonder tekeningen gaat de iPhone direct naar de ingebouwde schermvullende weergave, zoals voorheen.
 - Dit is getest met een nagebootste iPhone-omgeving in Chrome, **niet op een echte iPhone**.
 
+## Bouwronde 11 (0.12.0): status per klant en feedback van eerdere versies
+
+- **Status per video** bovenaan elke klantpagina (**Klanten › klant**): wat **wacht op de klant** (met
+  “x reacties nog niet ingeleverd” en een eventuele deadline), waar **feedback binnen** is, wat
+  **goedgekeurd** is maar nog niet opgeleverd, en wat **opgeleverd** is. Telt de laatste gedeelde versie
+  per video; gearchiveerde video's en projecten tellen niet mee. Alleen projecten waar je toegang toe hebt.
+- **Feedback van eerdere versies terugvinden**: in de werkplek van een nieuwere versie staat boven de
+  reacties welke eerdere versies nog open klantfeedback hebben, met een link naar die versie en naar alle
+  feedback van de video (Project › Feedback, gefilterd).
+- **Downloaden door klanten**: blijft geblokkeerd tenzij je het per reviewlink aanzet; de speler heeft geen
+  downloadknop en geen “Video opslaan als…”. Schermopnames kan geen website tegenhouden.
+
 ## Bouwronde 10 (0.11.0): standaardmerk, Moviemates Studio's, herinnering en goedkeuringen
 
 - **Standaard Studio Brutaal**: projecten en klanten zonder gekozen merk tonen voortaan Studio Brutaal
@@ -559,7 +571,7 @@ Een nieuwe installatie zonder accounts vraagt om een **installatiecode**. Zo kan
 ### Tests
 Alle tests gebruiken eigen, tijdelijke mappen en raken je echte gegevens in `~/Studio Review` niet aan.
 ```bash
-npm test                                                   # 198 servertests (vereist ffmpeg en unzip)
+npm test                                                   # 199 servertests (vereist ffmpeg en unzip)
 CHROME_PATH=/pad/naar/chrome npm run test:browser          # klant- en teamflow in een echte browser (52 controles)
 CHROME_PATH=/pad/naar/chrome npm run test:browser:beheer   # rollen, freelanceraccount, opslag, back-ups, prullenbak, archief (28)
 CHROME_PATH=/pad/naar/chrome npm run test:browser:portaal  # klantportaal (startpagina in vaste volgorde), merk, opleveringen, briefing, desktop + mobiel (52)
@@ -572,7 +584,7 @@ CHROME_PATH=/pad/naar/chrome npm run test:browser:klanten # klanten, klantportaa
 CHROME_PATH=/pad/naar/chrome npm run test:browser:inbox   # inbox, browsermeldingen (nagebootst), activiteitentijdlijn (24)
 CHROME_PATH=/pad/naar/chrome npm run test:browser:kwaliteit # kwaliteitskeuze met hls.js, vertraagd netwerk, 4K/staand, geen origineel (23)
 CHROME_PATH=/pad/naar/chrome npm run test:browser:ronde6  # ⌘K met toetsenbord en beperkte rechten, identieke uploads in de wachtrij, klantvraag, freelancer verloopt (24)
-CHROME_PATH=/pad/naar/chrome npm run test:browser:ronde8  # donker in bestaande browser/privévenster/licht systeem, uitleg ingeklapt, e-mailveld, logo, eigen thumbnail, klantoverzicht (veel/geen acties, afgerond, fout + opnieuw, traag netwerk, ontbrekende thumbnails), reviewer vs akkoordgever, feedback zonder herladen, freelancer ingetrokken, mobiel, toetsenbord (45)
+CHROME_PATH=/pad/naar/chrome npm run test:browser:ronde8  # donker in bestaande browser/privévenster/licht systeem, uitleg ingeklapt, e-mailveld, logo, eigen thumbnail, klantoverzicht (veel/geen acties, afgerond, fout + opnieuw, traag netwerk, ontbrekende thumbnails), reviewer vs akkoordgever, feedback zonder herladen, freelancer ingetrokken, mobiel, toetsenbord (46)
 CHROME_PATH=/pad/naar/chrome npm run test:browser:update-donker # 0.8.0 op Licht → update → gewoon verversen: donker, voorkeuren en sessie behouden (6)
 CHROME_PATH=/pad/naar/chrome npm run test:browser:ronde7  # voorvertoning wisselen (geen geluid op de achtergrond), omslag, vastzetten met twee accounts, freelancer verboden/verlopen, klantvolgorde, nieuwe versie, mobiele actiebalk (35)
 npm run test:upgrade                                       # bijwerken vanaf 0.9.0 met echte gegevens: dashboardindeling behouden, oude lichte voorkeur zonder effect, omslag en vastzetten in back-up/herstel (51); `-- 5ae74b6` voor 0.8.0

@@ -76,3 +76,27 @@ test('goedkeuringen (intern) in de oplevering: wie, e-mail, tijd, exacte versie,
   assert.equal(list[0].revoked.note, 'Muziek moet nog anders');
   assert.ok(list[0].revoked.by);
 });
+
+test('statusoverzicht per klant: wacht op klant, feedback binnen, goedgekeurd, opgeleverd', async () => {
+  const clientId = (await admin.post('/api/clients', { name: 'Klant Status' })).data.id;
+  const B = await sharedVideo(admin, makeVideo(srv.dataDir, 'b.mp4', 2), { name: 'Project Status', title: 'Statusfilm' });
+  await admin.put(`/api/projects/${B.projectId}/client`, { clientId });
+  const overview = async () => (await admin.get(`/api/clients/${clientId}`)).data.overview;
+  let o = await overview();
+  assert.deepEqual(o.map((i) => [i.title, i.group, i.versionNumber]), [['Statusfilm', 'client', 1]]);
+  const guest = client(srv.base);
+  await guest.post(`/api/review/${B.token}/versions/${B.versionId}/comments`, { body: 'Kan dit korter?', timecode: 1, authorName: 'Eva', requestId: rid() }, key);
+  assert.equal((await overview())[0].pending, 1, 'geplaatst, nog niet ingeleverd');
+  await guest.post(`/api/review/${B.token}/versions/${B.versionId}/feedback`, { authorName: 'Eva', requestId: rid() }, key);
+  assert.equal((await overview())[0].group, 'team');
+  await admin.patch(`/api/videos/${B.videoId}`, { approverName: 'Joris', approverEmail: 'joris@klant.nl' });
+  const ap = (await admin.post(`/api/videos/${B.videoId}/links`, { role: 'approver' })).data.url.split('/').pop();
+  await guest.post(`/api/review/${ap}/versions/${B.versionId}/approve`, { confirm: true, versionNumber: 1, requestId: rid() }, key);
+  o = await overview();
+  assert.equal(o[0].group, 'approved');
+  assert.equal(o[0].approval.name, 'Joris');
+  await admin.post(`/api/projects/${B.projectId}/deliveries`, { items: [{ versionId: B.versionId }], confirm: true, requestId: rid() });
+  o = await overview();
+  assert.equal(o[0].group, 'delivered');
+  assert.equal(o[0].released, 1);
+});

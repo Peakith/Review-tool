@@ -247,6 +247,12 @@ const DARK = 'rgb(11, 20, 36)';
   await shot(page, '86-team-info-thumbnail');
   check('eigen thumbnail geüpload via Info (video ongewijzigd)', server.db.prepare('SELECT custom_poster, custom_poster_time FROM versions WHERE id = ?').get(main.versionId).custom_poster === 1);
 
+  // Nieuwe versie van een video met open klantfeedback: verwijzing naar de feedback van de vorige versie.
+  const bv2 = await apiT('POST', `/api/videos/${bfilm.videoId}/versions`, { uploadId: await upload(film, { videoId: bfilm.videoId }) });
+  await page.goto(`${BASE}/video/${bfilm.videoId}?v=${bv2.versionId}`);
+  await page.waitForSelector('.earlier-feedback');
+  check('werkplek: open klantfeedback van een eerdere versie terug te vinden', /versie 1 \(\d+\)/.test(await page.textContent('.earlier-feedback')) && await page.isVisible('.earlier-feedback a:has-text("Alle feedback van deze video")'));
+
   // ---------- 4. Freelancer: ingetrokken toegang ----------
   const fien = await apiT('POST', '/api/users', { name: 'Fien Freelancer', email: 'fien@freelance.nl', password: 'een-lang-wachtwoord', role: 'freelancer' });
   await apiT('PUT', `/api/users/${fien.id}/projects`, { projects: [{ projectId: pA, role: 'freelancer' }] });

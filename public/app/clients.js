@@ -38,6 +38,35 @@ export async function viewClients(ctx) {
     list));
 }
 
+/** Status per video bij deze klant: wat ligt bij de klant, wat bij ons, wat is klaar. */
+const STATUS_GROUPS = [
+  ['client', 'Wacht op klant', 'eye'],
+  ['team', 'Feedback binnen', 'chat'],
+  ['approved', 'Goedgekeurd, nog niet opgeleverd', 'checkCircle'],
+  ['delivered', 'Opgeleverd', 'package'],
+];
+function statusOverview(items) {
+  if (!items.length) return null;
+  const row = (i) => h('a', { class: 'status-item', href: `/video/${i.videoId}`, 'data-nav': true },
+    h('span', { class: 'status-item-main' },
+      h('strong', { class: 'truncate', title: i.title }, i.title),
+      h('span', { class: 'small muted truncate', title: i.projectName }, `${i.projectName} · versie ${i.versionNumber}`)),
+    h('span', { class: 'small muted status-item-note' }, [
+      i.group === 'client' && i.pending ? `${plural(i.pending, 'reactie', 'reacties')} nog niet ingeleverd` : null,
+      i.deadline ? `deadline ${formatDate(i.deadline)}` : null,
+      i.approval ? `goedgekeurd door ${i.approval.name}, ${relativeDate(i.approval.at)}` : null,
+      i.released ? `versie ${i.released} vrijgegeven` : null,
+    ].filter(Boolean).join(' · ')));
+  return h('section', { class: 'card client-status', 'aria-labelledby': 'client-status-title' },
+    h('h2', { class: 'card-title', id: 'client-status-title' }, 'Status per video'),
+    h('div', { class: 'status-groups' }, STATUS_GROUPS.map(([key, label, ic]) => {
+      const list = items.filter((i) => i.group === key);
+      return h('div', { class: `status-group is-${key}` },
+        h('h3', { class: 'status-group-title' }, icon(ic), label, h('span', { class: 'seg-count' }, list.length)),
+        list.length ? h('div', { class: 'status-list' }, list.map(row)) : h('p', { class: 'small muted' }, '—'));
+    })));
+}
+
 export async function viewClient(ctx, id) {
   const { pageEl, pageHeader, navigate } = ctx;
   mount(pageEl, h('div', { class: 'page' }, skeletonRows(4)));
@@ -69,6 +98,7 @@ export async function viewClient(ctx, id) {
       meta: [h('span', {}, `Klantweergave: ${LANG_LABEL[c.language]}`), c.brand ? brandChip(c.brand) : null],
       actions: c.isAdmin ? button('Bewerken', { icon: 'edit', onClick: () => clientDialog(c, reload) }) : null,
     }),
+    statusOverview(c.overview || []),
     h('section', { class: 'card' },
       h('div', { class: 'card-head' }, h('h2', { class: 'card-title' }, 'Projecten'), assignBtn),
       projectRows,

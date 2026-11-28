@@ -95,6 +95,34 @@ test('eigen thumbnail uploaden: PNG/JPG/WebP, alleen met uploadrecht, video blij
   assert.equal((await admin.get(`/api/videos/${A.videoId}`)).data.versions[0].file.customPoster, false);
 });
 
+test('één thumbnail voor alle versies: bestaande en nieuwe versies; automatisch zet alles terug', async () => {
+  const { upload } = require('./helpers');
+  const file = makeVideo(srv.dataDir, 'clip2.mp4', 2);
+  const v2 = (await admin.post(`/api/videos/${A.videoId}/versions`, { uploadId: await upload(admin, file, { videoId: A.videoId }) })).data;
+  const png = path.join(srv.dataDir, 'alle.png');
+  execFileSync('ffmpeg', ['-y', '-v', 'error', '-f', 'lavfi', '-i', 'color=c=blue:s=320x180', '-frames:v', '1', png]);
+  const r = await fetch(`${srv.base}/api/versions/${v2.versionId}/poster-image?all=1`, { method: 'PUT', headers: { cookie: admin.cookie(), 'x-requested-with': 'review-tool', 'content-type': 'image/png' }, body: fs.readFileSync(png) });
+  assert.equal(r.status, 200);
+  const custom = () => srv.db.prepare('SELECT number, custom_poster FROM versions WHERE video_id = ? ORDER BY number').all(A.videoId).map((v) => v.custom_poster);
+  assert.deepEqual(custom(), [1, 1], 'ook de oudere versie');
+  const bytes = async (id) => Buffer.from(await (await fetch(`${srv.base}/api/versions/${id}/poster`, { headers: { cookie: admin.cookie() } })).arrayBuffer());
+  assert.deepEqual(await bytes(A.versionId), await bytes(v2.versionId), 'zelfde beeld');
+  assert.equal((await admin.get(`/api/videos/${A.videoId}`)).data.posterForAll, true);
+  // Nieuwe versie krijgt dezelfde thumbnail.
+  const v3 = (await admin.post(`/api/videos/${A.videoId}/versions`, { uploadId: await upload(admin, file, { videoId: A.videoId }) })).data;
+  assert.deepEqual(custom(), [1, 1, 1]);
+  assert.deepEqual(await bytes(v3.versionId), await bytes(v2.versionId));
+  // Frame kiezen voor alle versies kan ook.
+  assert.equal((await admin.post(`/api/versions/${A.versionId}/poster`, { time: 0.5, all: true })).status, 200);
+  assert.deepEqual(await bytes(v3.versionId), await bytes(A.versionId));
+  // Automatisch voor alle versies.
+  assert.equal((await admin.del(`/api/versions/${v3.versionId}/poster?all=1`)).status, 200);
+  assert.deepEqual(custom(), [0, 0, 0]);
+  assert.equal((await admin.get(`/api/videos/${A.videoId}`)).data.posterForAll, false);
+  const v4 = (await admin.post(`/api/videos/${A.videoId}/versions`, { uploadId: await upload(admin, file, { videoId: A.videoId }) })).data;
+  assert.equal(srv.db.prepare('SELECT custom_poster FROM versions WHERE id = ?').get(v4.versionId).custom_poster, 0, 'niet meer doorgegeven');
+});
+
 test('meegeleverd logo van Studio Brutaal: klantweergave en bovenbalk; een geüpload logo gaat voor', async () => {
   const brand = (await admin.get('/api/brands')).data.find((b) => b.slug === 'studio-brutaal');
   assert.equal(brand.logoUrl, '/shared/brand/studio-brutaal.webp');

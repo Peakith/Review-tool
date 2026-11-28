@@ -338,7 +338,9 @@ brew install node ffmpeg
   4K-exports (bijv. 3840×1600) krijgen nu ook een 4K-afspeelversie; bestaande video's worden bij de
   eerste start op de achtergrond aangevuld. 4K bestaat alleen als de bron 4K is.
 - **Eigen thumbnail**: werkplek › **Info › Thumbnail › Afbeelding uploaden…** (PNG, JPG of WebP tot
-  10 MB), naast “Huidig frame gebruiken” en “Automatisch”. Geldt per versie; het videobestand blijft gelijk.
+  10 MB), naast “Huidig frame gebruiken” en “Automatisch”. Met **Voor alle versies (ook nieuwe)** geldt
+  de keuze (afbeelding of frame) voor elke versie van de video, ook versies die later komen; “Automatisch”
+  zet dan alle versies terug. Het videobestand blijft altijd gelijk.
 
 ## Bouwronde 8 (0.9.0): één vaste donkere stijl, rustiger, klantportaal eerst
 
@@ -542,7 +544,7 @@ Een nieuwe installatie zonder accounts vraagt om een **installatiecode**. Zo kan
 ### Tests
 Alle tests gebruiken eigen, tijdelijke mappen en raken je echte gegevens in `~/Studio Review` niet aan.
 ```bash
-npm test                                                   # 194 servertests (vereist ffmpeg en unzip)
+npm test                                                   # 195 servertests (vereist ffmpeg en unzip)
 CHROME_PATH=/pad/naar/chrome npm run test:browser          # klant- en teamflow in een echte browser (52 controles)
 CHROME_PATH=/pad/naar/chrome npm run test:browser:beheer   # rollen, freelanceraccount, opslag, back-ups, prullenbak, archief (28)
 CHROME_PATH=/pad/naar/chrome npm run test:browser:portaal  # klantportaal (startpagina in vaste volgorde), merk, opleveringen, briefing, desktop + mobiel (52)
@@ -555,7 +557,7 @@ CHROME_PATH=/pad/naar/chrome npm run test:browser:klanten # klanten, klantportaa
 CHROME_PATH=/pad/naar/chrome npm run test:browser:inbox   # inbox, browsermeldingen (nagebootst), activiteitentijdlijn (24)
 CHROME_PATH=/pad/naar/chrome npm run test:browser:kwaliteit # kwaliteitskeuze met hls.js, vertraagd netwerk, 4K/staand, geen origineel (23)
 CHROME_PATH=/pad/naar/chrome npm run test:browser:ronde6  # ⌘K met toetsenbord en beperkte rechten, identieke uploads in de wachtrij, klantvraag, freelancer verloopt (24)
-CHROME_PATH=/pad/naar/chrome npm run test:browser:ronde8  # donker in bestaande browser/privévenster/licht systeem, uitleg ingeklapt, e-mailveld, logo, eigen thumbnail, klantoverzicht (veel/geen acties, afgerond, fout + opnieuw, traag netwerk, ontbrekende thumbnails), reviewer vs akkoordgever, feedback zonder herladen, freelancer ingetrokken, mobiel, toetsenbord (44)
+CHROME_PATH=/pad/naar/chrome npm run test:browser:ronde8  # donker in bestaande browser/privévenster/licht systeem, uitleg ingeklapt, e-mailveld, logo, eigen thumbnail, klantoverzicht (veel/geen acties, afgerond, fout + opnieuw, traag netwerk, ontbrekende thumbnails), reviewer vs akkoordgever, feedback zonder herladen, freelancer ingetrokken, mobiel, toetsenbord (45)
 CHROME_PATH=/pad/naar/chrome npm run test:browser:update-donker # 0.8.0 op Licht → update → gewoon verversen: donker, voorkeuren en sessie behouden (6)
 CHROME_PATH=/pad/naar/chrome npm run test:browser:ronde7  # voorvertoning wisselen (geen geluid op de achtergrond), omslag, vastzetten met twee accounts, freelancer verboden/verlopen, klantvolgorde, nieuwe versie, mobiele actiebalk (35)
 npm run test:upgrade                                       # bijwerken vanaf 0.9.0 met echte gegevens: dashboardindeling behouden, oude lichte voorkeur zonder effect, omslag en vastzetten in back-up/herstel (51); `-- 5ae74b6` voor 0.8.0

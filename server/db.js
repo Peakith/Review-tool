@@ -471,6 +471,8 @@ const COLUMNS = [
   // Bouwronde 3: reviewrondes, tijdsbereiken en annotaties.
   ['projects', 'rounds_included', 'INTEGER'],
   ['videos', 'rounds_included', 'INTEGER'],
+  // Thumbnail voor alle versies: de versie waarvan de eigen thumbnail naar elke (nieuwe) versie gaat (0.10.0).
+  ['videos', 'poster_version_id', 'INTEGER'],
   ['versions', 'round_id', 'INTEGER'],
   ['versions', 'change_note', "TEXT NOT NULL DEFAULT ''"],
   ['versions', 'share_request_id', 'TEXT'],

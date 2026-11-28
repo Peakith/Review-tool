@@ -241,6 +241,8 @@ function teamRoutes(router, db, config, { finalize, access, storage, notifier, v
     const file = await finalize(req.body?.uploadId, req.user, { videoId: video.id, projectId: video.project_id });
     // Nieuwe versie: titel, deel-links en akkoordgever blijven bij de video.
     const result = db.tx(() => insertVersion(video.id, file, req.user));
+    // Thumbnail voor alle versies gekozen: de nieuwe versie krijgt die ook.
+    await inheritPoster(video, result.versionId).catch(() => {});
     variants.enqueue(result.versionId);
     notifier.setFollow(req.user.id, 'project', video.project_id, true, { auto: true });
     res.status(201).json(result);
@@ -260,6 +262,7 @@ function teamRoutes(router, db, config, { finalize, access, storage, notifier, v
       aspectRatio: v.aspect_ratio,
       channel: v.channel,
       approverName: v.approver_name,
+      posterForAll: !!v.poster_version_id,
       approverEmail: v.approver_email,
       project: { id: project.id, name: project.name, clientName: project.client_name, archivedAt: project.archived_at, brand: brandDto(db, project.brand_id) },
       portalLinkActive: !!activePortalLink(project.id),
@@ -721,6 +724,7 @@ function teamRoutes(router, db, config, { finalize, access, storage, notifier, v
       throw new HttpError(500, `Het frame kon niet worden gemaakt: ${err.message}`);
     }
     db.prepare('UPDATE versions SET custom_poster = 1, custom_poster_time = ?, has_poster = 1 WHERE id = ?').run(at, ver.id);
+    if (req.body?.all === true) await posterForAll(ver);
     res.json({ ok: true, time: at });
   });
 
@@ -746,14 +750,45 @@ function teamRoutes(router, db, config, { finalize, access, storage, notifier, v
       await fsp.rm(tmpIn, { force: true });
     }
     db.prepare('UPDATE versions SET custom_poster = 1, custom_poster_time = NULL, has_poster = 1 WHERE id = ?').run(ver.id);
+    if (req.query.all === '1') await posterForAll(ver);
     res.json({ ok: true });
   });
 
-  router.delete('/versions/:id/poster', async (req, res) => {
-    const { version: ver } = access.version(req, req.params.id, 'upload', { write: true });
+  /** Thumbnail van deze versie naar een andere versie kopiëren (eigen bestand per versie). */
+  async function copyPoster(src, target) {
+    const tmp = `${storage.localPath(target.stored_name)}.custom.tmp.jpg`;
+    await require('node:fs/promises').copyFile(storage.localPath(`${src.stored_name}.custom.jpg`), tmp);
+    await storage.importFile(tmp, `${target.stored_name}.custom.jpg`);
+    db.prepare('UPDATE versions SET custom_poster = 1, custom_poster_time = ?, has_poster = 1 WHERE id = ?').run(src.custom_poster_time, target.id);
+  }
+
+  /** Thumbnail voor alle versies: nu naar elke versie, en onthouden voor nieuwe versies. */
+  async function posterForAll(ver) {
+    const src = db.prepare('SELECT * FROM versions WHERE id = ?').get(ver.id);
+    for (const t of db.prepare('SELECT * FROM versions WHERE video_id = ? AND id != ? AND trashed_at IS NULL').all(ver.video_id, ver.id)) await copyPoster(src, t);
+    db.prepare('UPDATE videos SET poster_version_id = ? WHERE id = ?').run(ver.id, ver.video_id);
+  }
+
+  async function inheritPoster(video, versionId) {
+    if (!video.poster_version_id) return;
+    const src = db.prepare('SELECT * FROM versions WHERE id = ? AND custom_poster = 1').get(video.poster_version_id);
+    if (!src || !(await storage.exists(`${src.stored_name}.custom.jpg`))) return; // bron weg: automatisch
+    await copyPoster(src, db.prepare('SELECT * FROM versions WHERE id = ?').get(versionId));
+  }
+
+  async function resetPoster(ver) {
     db.prepare('UPDATE versions SET custom_poster = 0, custom_poster_time = NULL, has_poster = ? WHERE id = ?')
       .run((await storage.exists(`${ver.stored_name}.jpg`)) ? 1 : 0, ver.id);
     await storage.remove(`${ver.stored_name}.custom.jpg`).catch(() => {});
+  }
+
+  // ?all=1: alle versies terug naar automatisch en niet meer doorgeven aan nieuwe versies.
+  router.delete('/versions/:id/poster', async (req, res) => {
+    const { version: ver } = access.version(req, req.params.id, 'upload', { write: true });
+    if (req.query.all === '1') {
+      for (const v of db.prepare('SELECT * FROM versions WHERE video_id = ? AND custom_poster = 1').all(ver.video_id)) await resetPoster(v);
+      db.prepare('UPDATE videos SET poster_version_id = NULL WHERE id = ?').run(ver.video_id);
+    } else await resetPoster(ver);
     res.json({ ok: true });
   });
 

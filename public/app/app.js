@@ -1314,12 +1314,15 @@ function propertiesBlock(video, version, may, player, refresh) {
   const f = version.file;
   const posterImgEl = h('img', { class: 'info-poster', alt: `Thumbnail van versie ${version.number}`, src: `/api/versions/${version.id}/poster?t=${f.customPoster ? f.customPosterTime : 'auto'}` });
   posterImgEl.addEventListener('error', () => posterImgEl.replaceWith(h('div', { class: 'info-poster poster-empty' }, icon('film'))));
+  // Eén thumbnail voor alle versies (ook nieuwe), of alleen voor deze versie.
+  const forAll = h('input', { type: 'checkbox', checked: !!video.posterForAll });
+  const scope = () => (forAll.checked ? 'alle versies' : `versie ${version.number}`);
   const setFrame = async (btn) => {
     const at = player.currentTime();
     const restore = busy(btn);
     try {
-      await api('POST', `/api/versions/${version.id}/poster`, { time: Math.round(at * 100) / 100 });
-      toast(`Thumbnail van versie ${version.number} ingesteld op ${timecode(at)}. Het videobestand blijft ongewijzigd.`, 'success');
+      await api('POST', `/api/versions/${version.id}/poster`, { time: Math.round(at * 100) / 100, all: forAll.checked });
+      toast(`Thumbnail van ${scope()} ingesteld op ${timecode(at)}. Het videobestand blijft ongewijzigd.`, 'success');
       refresh();
     } catch (err) { toast(err.message, 'error'); restore(); }
   };
@@ -1332,9 +1335,9 @@ function propertiesBlock(video, version, may, player, refresh) {
       if (!file) return;
       if (file.size > 10 * 1024 * 1024) { toast('De afbeelding is te groot (maximaal 10 MB).', 'error'); return; }
       try {
-        const res = await fetch(`/api/versions/${version.id}/poster-image`, { method: 'PUT', headers: { 'x-requested-with': 'review-tool', 'content-type': file.type || 'application/octet-stream' }, body: file, credentials: 'same-origin' });
+        const res = await fetch(`/api/versions/${version.id}/poster-image${forAll.checked ? '?all=1' : ''}`, { method: 'PUT', headers: { 'x-requested-with': 'review-tool', 'content-type': file.type || 'application/octet-stream' }, body: file, credentials: 'same-origin' });
         if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || 'Uploaden mislukt');
-        toast(`Eigen thumbnail ingesteld voor versie ${version.number}. Het videobestand blijft ongewijzigd.`, 'success');
+        toast(`Eigen thumbnail ingesteld voor ${scope()}. Het videobestand blijft ongewijzigd.`, 'success');
         refresh();
       } catch (err) { toast(err.message, 'error'); }
     });
@@ -1343,7 +1346,7 @@ function propertiesBlock(video, version, may, player, refresh) {
   };
   const resetFrame = async (btn) => {
     const restore = busy(btn);
-    try { await api('DELETE', `/api/versions/${version.id}/poster`); toast('Thumbnail staat weer op automatisch', 'success'); refresh(); } catch (err) { toast(err.message, 'error'); restore(); }
+    try { await api('DELETE', `/api/versions/${version.id}/poster${video.posterForAll ? '?all=1' : ''}`); toast(video.posterForAll ? 'Thumbnail van alle versies staat weer op automatisch' : 'Thumbnail staat weer op automatisch', 'success'); refresh(); } catch (err) { toast(err.message, 'error'); restore(); }
   };
   const row = (label, value) => h('div', { class: 'info-row' }, h('dt', {}, label), h('dd', {}, value));
   return h('div', { class: 'info-props' },
@@ -1359,10 +1362,11 @@ function propertiesBlock(video, version, may, player, refresh) {
       h('div', { class: 'info-thumb-text' },
         h('strong', {}, 'Thumbnail'),
         h('p', { class: 'small muted' }, !f.customPoster ? 'Automatisch gekozen frame.'
-          : f.customPosterTime === null || f.customPosterTime === undefined ? `Eigen afbeelding voor versie ${version.number}.` : `Zelf gekozen frame op ${timecode(f.customPosterTime)} van versie ${version.number}.`),
+          : `${f.customPosterTime === null || f.customPosterTime === undefined ? 'Eigen afbeelding' : `Zelf gekozen frame op ${timecode(f.customPosterTime)}`}${video.posterForAll ? ', voor alle versies.' : ` voor versie ${version.number}.`}`),
         may('upload') ? h('div', { class: 'info-thumb-actions' },
           button('Huidig frame gebruiken', { size: 'sm', icon: 'image', title: 'Pauzeer de video op het gewenste beeld', onClick: (e) => setFrame(e.currentTarget) }),
           button('Afbeelding uploaden…', { size: 'sm', icon: 'upload', title: 'PNG, JPG of WebP tot 10 MB', onClick: pickImage }),
+          h('label', { class: 'check-row small', title: 'Ook nieuwe versies krijgen deze thumbnail' }, forAll, ' Voor alle versies (ook nieuwe)'),
           f.customPoster ? button('Automatisch', { size: 'sm', variant: 'ghost', onClick: (e) => resetFrame(e.currentTarget) }) : null) : null)));
 }
 

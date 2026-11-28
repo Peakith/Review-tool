@@ -227,6 +227,7 @@ Na de update (zie [UPDATEN.md](UPDATEN.md)), met de aparte testgegevensmap. Gete
 | 126 | (Alleen met SMTP in `instellingen.env`.) Vul als klant een e-mailadres in, plaats een reactie, en antwoord als team **zichtbaar voor klant**. Antwoord ook één keer **intern**. | Eén mail met de reactie en het zichtbare antwoord; geen mail voor het interne antwoord. | ☐ |
 | 127 | Upload een 4K-video (3840×2160) en wacht tot de afspeelversies klaar zijn (Info › Afspeelversies). Speel af in Safari én Chrome op **Auto**. | Het tandwiel toont “Auto · 4K”. *In Safari niet door ons getest.* | ☐ |
 | 128 | Werkplek › **Info › Thumbnail › Afbeelding uploaden…** en kies een JPG of PNG. | De thumbnail verandert (ook in het projectoverzicht en bij de klant); “Automatisch” zet hem terug. | ☐ |
+| 129 | Vink **Voor alle versies (ook nieuwe)** aan en upload een afbeelding. Upload daarna een nieuwe versie. | Alle versies, ook de nieuwe, hebben die thumbnail. “Automatisch” zet ze allemaal terug. | ☐ |
 
 ## Handmatige browsertestlijst
 Automatisch getest (`npm run test:browser`, zie de PR): **Chrome 141 desktop (Linux, headless)** en **Chrome 141 met Pixel 7-emulatie**. Al het andere moet nog met de hand. Voer per browser minstens stappen 8–11, 13, 19–20 en 7 uit.

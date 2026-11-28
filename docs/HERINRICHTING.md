@@ -12,7 +12,7 @@ Alle bestaande functies blijven bestaan en vindbaar; oude adressen blijven werke
 | Inboxmelding “… stuurde feedback op …” | “… leverde alle feedback in op …” |
 | “Zo werkt het” bleef open als hij eerder open stond | Altijd ingeklapt bij openen |
 | — | Klantreview: veld **Je e-mailadres (optioneel)** onder je naam |
-| Thumbnail: alleen “Huidig frame gebruiken” | Werkplek › **Info › Thumbnail › Afbeelding uploaden…** erbij |
+| Thumbnail: alleen “Huidig frame gebruiken” | Werkplek › **Info › Thumbnail › Afbeelding uploaden…** erbij, met **Voor alle versies (ook nieuwe)** |
 | Bovenbalk: tekst STUDIO BRUTAAL | Logo van Studio Brutaal (ook op klantpagina's met dat merk) |
 | Kwaliteit Auto in Safari: Safari kiest zelf | Auto = hoogste afspeelversie |
 

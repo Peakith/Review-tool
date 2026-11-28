@@ -239,9 +239,11 @@ const DARK = 'rgb(11, 20, 36)';
   await page.goto(`${BASE}/video/${main.videoId}?tab=info`);
   await page.waitForSelector('button:has-text("Afbeelding uploaden")');
   check('bovenbalk: logo van Studio Brutaal', /studio-brutaal\.webp/.test(await page.getAttribute('.topbar img.brand-logo-top', 'src')));
+  await page.check('label:has-text("Voor alle versies") input');
   const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.click('button:has-text("Afbeelding uploaden")')]);
   await chooser.setFiles(png);
-  await page.waitForSelector('text=Eigen afbeelding voor versie 1');
+  await page.waitForSelector('text=Eigen afbeelding, voor alle versies.');
+  check('thumbnail voor alle versies onthouden voor nieuwe versies', server.db.prepare('SELECT poster_version_id FROM videos WHERE id = ?').get(main.videoId).poster_version_id === main.versionId);
   await shot(page, '86-team-info-thumbnail');
   check('eigen thumbnail geüpload via Info (video ongewijzigd)', server.db.prepare('SELECT custom_poster, custom_poster_time FROM versions WHERE id = ?').get(main.versionId).custom_poster === 1);
 

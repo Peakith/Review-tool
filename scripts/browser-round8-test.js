@@ -198,6 +198,9 @@ const DARK = 'rgb(11, 20, 36)';
   await g.click('.r-panel .composer button:has-text("Plaatsen")');
   await g.waitForSelector('.comment-state.is-pending');
   await shot(g, '85-review-reviewer-email');
+  // 0.16.0: zoals Vimeo scrollen de reacties binnen het paneel en blijft het invoerveld onderaan staan.
+  const layout = await g.evaluate(() => ({ scroll: getComputedStyle(document.querySelector('.r-comments')).overflowY, composeBottom: document.querySelector('.r-compose-area').getBoundingClientRect().bottom, vh: innerHeight, pageScroll: document.documentElement.scrollHeight - innerHeight }));
+  check('reacties scrollen in het paneel; invoerveld blijft zichtbaar zonder de pagina te scrollen', layout.scroll === 'auto' && layout.composeBottom <= layout.vh && layout.pageScroll <= 2, JSON.stringify(layout));
   check('e-mailadres bewaard bij de reactie', server.db.prepare("SELECT author_email FROM comments WHERE body = 'Logo iets groter graag'").get()?.author_email === 'eva@jansen.nl');
   const pendingColor = await g.$eval('.comment-state.is-pending', (e) => getComputedStyle(e).color);
   const hintColor = await g.$eval('.r-actions-hint', (e) => getComputedStyle(e).color);

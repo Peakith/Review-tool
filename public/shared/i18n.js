@@ -508,5 +508,7 @@ export const EN = {
   'Je feedback is ingeleverd': 'Your feedback has been submitted',
   'Je e-mailadres (optioneel)': 'Your email address (optional)',
   'Bijv. eva@bedrijf.nl': 'E.g. eva@company.com',
+  'Reactie verwijderen?': 'Delete comment?',
+  'Het team heeft deze reactie mogelijk al gezien. Na verwijderen staat hij niet meer bij de video.': 'The team may already have seen this comment. Once deleted, it no longer appears with the video.',
   'Dan mailen we je als het team op je reactie antwoordt. We gebruiken je adres alleen daarvoor.': 'We will email you when the team replies to your comment. We only use your address for that.',
 };

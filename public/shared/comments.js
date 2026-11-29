@@ -86,7 +86,9 @@ function commentCard(c, opts, isReply) {
       onClick: (e) => { busy(e.currentTarget); opts.onResolve(c.id, !c.resolved); },
     }, icon(c.resolved ? 'refresh' : 'check'), c.resolved ? 'Heropenen' : 'Afhandelen'));
   }
-  const canDelete = (opts.mode === 'client' && c.mine && c.pending) || (opts.mode === 'team' && opts.isOwnTeamComment?.(c));
+  // Klant: eigen reactie, ook na inleveren, zolang het team niet heeft geantwoord en de versie niet is goedgekeurd.
+  const canDelete = (opts.mode === 'client' && c.mine && !isReply && (c.pending || (opts.canWrite && !c.replies?.some((r) => r.authorType === 'team'))))
+    || (opts.mode === 'team' && opts.isOwnTeamComment?.(c));
   if (canDelete) {
     foot.append(h('button', { type: 'button', class: 'link-btn is-danger', onClick: (e) => { busy(e.currentTarget); opts.onDelete(c.id); } }, icon('trash'), tr('Verwijderen')));
   }
@@ -139,16 +141,26 @@ function commentCard(c, opts, isReply) {
     ? h('button', { type: 'button', class: 'comment-drawing', title: tr('Toon de tekening op het beeld'), onClick: () => opts.onSeek(c.timecode, c.id, c) }, icon('pen'), tr('Tekening'))
     : null;
 
+  // Klantweergave zoals bij Vimeo: rond avatar met initialen, naam en tijd; tijdcode vóór de tekst.
+  const vimeo = opts.mode === 'client';
+  const initials = String(c.authorName || '?').trim().split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase() || '?';
+  const avatar = vimeo ? h('span', { class: `comment-avatar${c.authorType === 'team' ? ' is-team' : ''}`, 'aria-hidden': 'true' }, initials) : null;
+  if (avatar && c.authorType !== 'team') avatar.style.setProperty('--avatar-hue', String([...String(c.authorName || '')].reduce((n, ch) => (n * 31 + ch.charCodeAt(0)) % 360, 7)));
+  const bodyText = c.body || tr('Zie de tekening op het beeld.');
+  const body = vimeo
+    ? h('p', { class: `comment-body${c.body ? '' : ' muted'}` }, tc ? [tc, ' '] : null, bodyText)
+    : h('p', { class: `comment-body${c.body ? '' : ' muted'}` }, bodyText);
   const card = h('article', {
-    class: `comment${isReply ? ' comment-reply' : ''}${c.resolved ? ' is-resolved' : ''}${opts.activeId === c.id ? ' is-active' : ''}${seekable ? ' is-seekable' : ''}`,
+    class: `comment${vimeo ? ' has-avatar' : ''}${isReply ? ' comment-reply' : ''}${c.resolved ? ' is-resolved' : ''}${opts.activeId === c.id ? ' is-active' : ''}${seekable ? ' is-seekable' : ''}`,
     id: `comment-${c.id}`,
     'aria-label': seekable ? tr('Reactie van {name} op {t}', { name: c.authorName, t: timecode(c.timecode) }) : tr('Reactie van {name}', { name: c.authorName }),
     onClick: (e) => {
       if (seekable && !e.target.closest('button, textarea, form, a')) opts.onSeek(c.timecode, c.id, c);
     },
   },
+  avatar,
   h('header', { class: 'comment-head' },
-    tc,
+    vimeo ? null : tc,
     h('span', { class: 'comment-author' }, c.authorName),
     authorBadge(c),
     drawingChip,
@@ -158,7 +170,7 @@ function commentCard(c, opts, isReply) {
         : h('span', { class: 'badge badge-visible', title: 'De klant ziet deze reactie (als de versie gepubliceerd is)' }, icon('eye'), 'Klant ziet dit'))
       : null,
     h('time', { class: 'comment-time', datetime: c.createdAt, title: formatDate(c.createdAt) }, relativeDate(c.createdAt))),
-  c.body ? h('p', { class: 'comment-body' }, c.body) : h('p', { class: 'comment-body muted' }, tr('Zie de tekening op het beeld.')),
+  body,
   foot.childNodes.length ? foot : null,
   c.replies?.length ? h('div', { class: 'replies' }, c.replies.map((r) => commentCard(r, { ...opts, parentInternal: !!c.internal }, true))) : null,
   replyBox);

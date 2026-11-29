@@ -177,7 +177,10 @@ function reviewRoutes(router, db, config, { storage, notifier, variants }) {
     const c = db.prepare('SELECT c.* FROM comments c JOIN versions v ON v.id = c.version_id WHERE c.id = ? AND v.video_id = ?')
       .get(Number(req.params.commentId), req.video.id);
     if (!c || !key || c.reviewer_key !== key || c.share_link_id !== req.link.id) throw new HttpError(404, 'Reactie niet gevonden');
-    if (c.round_id) throw new HttpError(409, 'Verstuurde feedback kan niet meer worden verwijderd');
+    // Eigen reactie weghalen kan ook na inleveren (zoals bij Vimeo), zolang het team er nog niets mee deed.
+    if (db.prepare('SELECT status FROM versions WHERE id = ?').get(c.version_id).status === 'approved') throw new HttpError(409, 'Deze versie is goedgekeurd; reacties kunnen niet meer worden verwijderd.');
+    if (db.prepare("SELECT 1 FROM comments WHERE parent_id = ? AND author_type = 'team'").get(c.id)) throw new HttpError(409, 'Het team heeft al op deze reactie geantwoord; verwijderen kan niet meer.');
+    if (db.prepare('SELECT 1 FROM comment_tasks WHERE comment_id = ?').get(c.id)) throw new HttpError(409, 'Het team werkt al aan deze reactie; verwijderen kan niet meer.');
     db.prepare('DELETE FROM comments WHERE id = ?').run(c.id);
     res.json({ ok: true });
   });

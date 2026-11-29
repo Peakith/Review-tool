@@ -271,6 +271,13 @@ Met de aparte testgegevensmap. Getest met Chrome op Linux; **niet** op jouw Mac,
 |---|---|---|---|
 | 144 | Open een reviewlink in **Safari** op de Mac, met een paar reacties. | Video groot links; rechts één paneel: status, reacties (scrollen bij veel reacties), invoerveld altijd onderaan zichtbaar zonder de pagina te scrollen. | ☐ |
 
+## U. Korte Mac-test 0.16.0 (± 3 min)
+
+| # | Doe | Verwacht | ✓ |
+|---|---|---|---|
+| 145 | Open een reviewlink in **Safari**, plaats een paar reacties (genoeg om te scrollen). | Reacties met avatar en tijdcode; de lijst scrollt, het invoerveld onderaan blijft staan. | ☐ |
+| 146 | Klik **Alle feedback ingeleverd**, daarna bij een eigen reactie **Verwijderen**. | Eerst een vraag “Reactie verwijderen?”; na bevestigen is hij weg, ook voor het team. Na een antwoord van het team kan het niet meer. | ☐ |
+
 ## Handmatige browsertestlijst
 Automatisch getest (`npm run test:browser`, zie de PR): **Chrome 141 desktop (Linux, headless)** en **Chrome 141 met Pixel 7-emulatie**. Al het andere moet nog met de hand. Voer per browser minstens stappen 8–11, 13, 19–20 en 7 uit.
 

@@ -322,6 +322,19 @@ brew install node ffmpeg
 - Zonder tekeningen gaat de iPhone direct naar de ingebouwde schermvullende weergave, zoals voorheen.
 - Dit is getest met een nagebootste iPhone-omgeving in Chrome, **niet op een echte iPhone**.
 
+## 0.16.0: klantpagina nog meer zoals Vimeo
+
+- **Kop op één regel**: logo, titel, versie en project; taalkeuze rechts.
+- **Reacties zoals bij Vimeo**: rond avatar met initialen, naam en tijd, de tijdcode vóór de tekst, plat
+  in de lijst (geen kaartjes). Het paneel heeft een vaste hoogte: de reacties scrollen, het invoerveld
+  onderaan blijft altijd staan.
+- **Naam en e-mail** compact op één regel boven het invoerveld (uitleg als tooltip).
+- **“Zo werkt het”** staat onder de video, ingeklapt.
+- **Eigen reactie verwijderen** kan nu ook na “Alle feedback ingeleverd”, met een bevestiging. Dat kan
+  niet meer zodra het team erop heeft geantwoord, er een taak van heeft gemaakt, of de versie is
+  goedgekeurd.
+- Donker gebleven (de vaste donkere stijl). De teamwerkplek is ongewijzigd.
+
 ## 0.15.0: klantpagina zoals Vimeo
 
 - **Overzichtelijker reviewpagina voor de klant** (computer en tablet in de breedte): de video groot links,
@@ -642,7 +655,7 @@ CHROME_PATH=/pad/naar/chrome npm run test:browser:klanten # klanten, klantportaa
 CHROME_PATH=/pad/naar/chrome npm run test:browser:inbox   # inbox, browsermeldingen (nagebootst), activiteitentijdlijn (24)
 CHROME_PATH=/pad/naar/chrome npm run test:browser:kwaliteit # kwaliteitskeuze met hls.js, vertraagd netwerk, 4K/staand, geen origineel, kijkpercentage uit echt afspelen, audio-review (28)
 CHROME_PATH=/pad/naar/chrome npm run test:browser:ronde6  # ⌘K met toetsenbord en beperkte rechten, identieke uploads in de wachtrij, klantvraag, freelancer verloopt (24)
-CHROME_PATH=/pad/naar/chrome npm run test:browser:ronde8  # watermerk, kijkstatistiek, donker in bestaande browser/privévenster/licht systeem, uitleg ingeklapt, e-mailveld, logo, eigen thumbnail, klantoverzicht (veel/geen acties, afgerond, fout + opnieuw, traag netwerk, ontbrekende thumbnails), reviewer vs akkoordgever, feedback zonder herladen, freelancer ingetrokken, mobiel, toetsenbord (51)
+CHROME_PATH=/pad/naar/chrome npm run test:browser:ronde8  # watermerk, kijkstatistiek, donker in bestaande browser/privévenster/licht systeem, uitleg ingeklapt, e-mailveld, logo, eigen thumbnail, klantoverzicht (veel/geen acties, afgerond, fout + opnieuw, traag netwerk, ontbrekende thumbnails), reviewer vs akkoordgever, feedback zonder herladen, freelancer ingetrokken, mobiel, toetsenbord (52)
 CHROME_PATH=/pad/naar/chrome npm run test:browser:update-donker # 0.8.0 op Licht → update → gewoon verversen: donker, voorkeuren en sessie behouden (6)
 CHROME_PATH=/pad/naar/chrome npm run test:browser:ronde7  # projectpagina zonder voorvertoning, omslag, vastzetten met twee accounts, freelancer verboden/verlopen, klantvolgorde, nieuwe versie, mobiele actiebalk (35)
 npm run test:upgrade                                       # bijwerken vanaf 0.9.0 met echte gegevens: dashboardindeling behouden, oude lichte voorkeur zonder effect, omslag en vastzetten in back-up/herstel (51); `-- 5ae74b6` voor 0.8.0

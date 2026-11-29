@@ -1,5 +1,5 @@
 import {
-  h, mount, icon, button, api, apiWithRetry, newRequestId, toast, openDialog, field,
+  h, mount, icon, button, api, apiWithRetry, newRequestId, toast, openDialog, field, confirmDialog,
   formatDate, formatDateZone, plural, draftStore, formatDeadline, isPast,
 } from '/shared/util.js';
 import { tr } from '/shared/i18n.js';
@@ -266,12 +266,15 @@ function render() {
       onInput: (e) => store.set('rt-reviewer-email', e.target.value.trim()),
     });
     // Compact naast elkaar boven het invoerveld (zoals bij Vimeo); uitleg klein eronder.
+    // Compact zoals bij Vimeo: twee velden op één regel; labels voor schermlezers, uitleg als tooltip.
+    nameInput.placeholder = tr('Je naam');
+    nameInput.title = tr('Zichtbaar bij je reacties, als “opgegeven naam” (niet geverifieerd).');
+    emailInput.placeholder = tr('Je e-mailadres (optioneel)');
+    emailInput.title = tr('Dan mailen we je als het team op je reactie antwoordt. We gebruiken je adres alleen daarvoor.');
     identity = h('div', { class: 'identity' },
       h('div', { class: 'identity-fields' },
-        h('div', { class: 'identity-field' }, h('label', { for: 'reviewer-name', class: 'field-label' }, tr('Je naam')), nameInput),
-        h('div', { class: 'identity-field' }, h('label', { for: 'reviewer-email', class: 'field-label' }, tr('Je e-mailadres (optioneel)')), emailInput)),
-      h('div', { class: 'field-hint' }, tr('Zichtbaar bij je reacties, als “opgegeven naam” (niet geverifieerd).'), ' ',
-        tr('Dan mailen we je als het team op je reactie antwoordt. We gebruiken je adres alleen daarvoor.')));
+        h('div', { class: 'identity-field' }, h('label', { for: 'reviewer-name', class: 'visually-hidden' }, tr('Je naam')), nameInput),
+        h('div', { class: 'identity-field' }, h('label', { for: 'reviewer-email', class: 'visually-hidden' }, tr('Je e-mailadres (optioneel)')), emailInput)));
   }
 
   // ---- Reacties ----
@@ -331,12 +334,12 @@ function render() {
         h('div', { class: 'r-stage-foot small muted' },
           h('span', {}, tr('Je bekijkt Versie {n} van {total}', { n: version.number, total: latest.number }), version.sharedAt ? ` · ${tr('gedeeld {date}', { date: formatDate(version.sharedAt) })}` : ''),
           h('span', { class: 'r-stage-actions' }, download, more)),
+        canAct() ? howTo : null,
         preview ? null : expiryNote(info.linkExpiresAt)),
       // Eén paneel zoals bij Vimeo: status bovenaan, reacties in het midden (scrollen), invoer altijd onderaan.
       h('aside', { class: 'r-panel', 'aria-label': tr('Reacties') },
         statusHost,
         h('div', { class: 'r-comments-head' }, h('h2', {}, tr('Reacties')), h('span', { class: 'small muted', id: 'comment-count' })),
-        canAct() ? howTo : null,
         commentsEl,
         composeArea)),
     actionsEl);
@@ -474,6 +477,9 @@ function drawComments() {
       } catch (err) { toast(`${err.message} ${tr('Je tekst is bewaard.')}`, 'error'); return false; }
     },
     onDelete: async (id) => {
+      // Al ingeleverd: het team heeft hem misschien gezien, dus eerst bevestigen.
+      const c = state.comments.find((x) => x.id === id);
+      if (c && !c.pending && !(await confirmDialog({ title: tr('Reactie verwijderen?'), body: tr('Het team heeft deze reactie mogelijk al gezien. Na verwijderen staat hij niet meer bij de video.'), confirmLabel: tr('Verwijderen'), danger: true }))) { drawComments(); return; }
       try {
         await api('DELETE', `${base}/comments/${id}`, undefined, keyHeader);
         await refreshComments();

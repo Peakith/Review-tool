@@ -238,7 +238,7 @@ const DARK = 'rgb(11, 20, 36)';
   execFileSync('ffmpeg', ['-y', '-v', 'error', '-f', 'lavfi', '-i', 'color=c=0xDEDD00:s=640x360', '-frames:v', '1', png]);
   await page.goto(`${BASE}/video/${main.videoId}?tab=info`);
   await page.waitForSelector('button:has-text("Afbeelding uploaden")');
-  check('bovenbalk: logo van Studio Brutaal', /studio-brutaal\.webp/.test(await page.getAttribute('.topbar img.brand-logo-top', 'src')));
+  check('bovenbalk: logo van Studio Brutaal', /studio-brutaal\.png/.test(await page.getAttribute('.topbar img.brand-logo-top', 'src')));
   await page.check('label:has-text("Voor alle versies") input');
   const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.click('button:has-text("Afbeelding uploaden")')]);
   await chooser.setFiles(png);

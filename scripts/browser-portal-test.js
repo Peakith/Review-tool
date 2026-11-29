@@ -102,7 +102,7 @@ function logo() {
   check('merk: logo geüpload via de merkenpagina (gaat voor het meegeleverde)', /\/api\/brands\//.test(await mmCard.locator('.brand-preview img.brand-logo').getAttribute('src')));
   const sbCard = page.locator('.brand-card', { hasText: 'Studio Brutaal' });
   // 0.10.0: Studio Brutaal heeft een meegeleverd logo (zonder upload).
-  check('Studio Brutaal: meegeleverd logo in het voorbeeld', /studio-brutaal\.webp/.test(await sbCard.locator('.brand-preview img.brand-logo').getAttribute('src')) && await sbCard.locator('text=Meegeleverd logo').isVisible());
+  check('Studio Brutaal: meegeleverd logo in het voorbeeld', /studio-brutaal\.png/.test(await sbCard.locator('.brand-preview img.brand-logo').getAttribute('src')) && await sbCard.locator('text=Meegeleverd logo').isVisible());
   await shot(page, '40-merken', { fullPage: true });
 
   // Project met merk en introductie

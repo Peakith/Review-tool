@@ -638,18 +638,13 @@ async function viewProject(id, tab = 'videos') {
   const mayUpload = can(project.myLevel, 'upload') && !archived;
   const mayManage = can(project.myLevel, 'manage');
   const viewPref = (() => { try { return localStorage.getItem('rt-project-view'); } catch { return null; } })();
-  const state = { q: '', filter: params.get('filter') || 'all', view: viewPref === 'list' ? 'list' : 'cards', selected: Number(params.get('video')) || null };
+  const state = { q: '', filter: params.get('filter') || 'all', view: viewPref === 'list' ? 'list' : 'cards' };
   const listEl = h('div', { class: 'project-gallery' });
-  // Vaste delen (zoekveld behoudt focus tijdens typen); alleen voorvertoning en lijst worden opnieuw getekend.
-  const previewHost = h('div', { class: 'preview-host' });
+  // Vaste delen (zoekveld behoudt focus tijdens typen); alleen de lijst wordt opnieuw getekend.
   const itemsHost = h('div', { class: 'gallery-items' });
   const countEl = h('span', { class: 'seg-count' });
   const viewToggle = h('div', { class: 'segmented segmented-sm view-toggle', role: 'group', 'aria-label': 'Weergave' });
   const galleryHead = h('div', { class: 'gallery-head' });
-  // Eén speler tegelijk: bij wisselen of weggaan wordt de vorige gestopt en losgelaten.
-  let preview = { id: null, el: null, player: null };
-  const stopPreview = () => { preview.player?.destroy(); preview = { id: null, el: null, player: null }; };
-  cleanup = stopPreview;
   const filterBar = h('div', { class: 'segmented', role: 'group', 'aria-label': 'Filter video’s' });
   const search = h('input', { type: 'search', placeholder: 'Zoek een video', 'aria-label': 'Zoek video’s' });
 
@@ -683,36 +678,21 @@ async function viewProject(id, tab = 'videos') {
     const shown = searched.filter(VIDEO_FILTERS.find((f) => f.key === state.filter)?.test || (() => true))
       .sort((a, b) => String(b.lastActivityAt).localeCompare(String(a.lastActivityAt)));
     if (!shown.length) {
-      stopPreview();
       countEl.textContent = '0';
-      if (listEl.firstChild !== previewHost) mount(listEl, previewHost, galleryHead, itemsHost);
-      mount(previewHost);
+      if (listEl.firstChild !== galleryHead) mount(listEl, galleryHead, itemsHost);
       mount(itemsHost, emptyState({ icon: 'search', compact: true, title: 'Geen video’s gevonden', text: 'Pas je zoekterm of filter aan.',
         action: button('Filters wissen', { onClick: () => { state.q = ''; search.value = ''; state.filter = 'all'; draw(); } }) }));
       return;
     }
-    const selected = shown.find((v) => v.id === state.selected) || shown[0];
-    state.selected = selected.id;
-    if (preview.id !== selected.id) { stopPreview(); preview = { id: selected.id, el: previewSection(selected), player: null }; }
-    const select = (v) => {
-      if (v.id === state.selected) return;
-      state.selected = v.id;
-      const q = new URLSearchParams(location.search);
-      q.set('video', String(v.id));
-      history.replaceState(null, '', `${location.pathname}?${q}`);
-      draw();
-      preview.el?.querySelector('.preview-play')?.focus({ preventScroll: true });
-    };
     mount(viewToggle, [['cards', 'grid', 'Kaarten'], ['list', 'list', 'Lijst']].map(([key, ic, label]) => h('button', {
       type: 'button', 'aria-pressed': String(state.view === key), 'aria-label': label, title: label,
       onClick: () => { state.view = key; try { localStorage.setItem('rt-project-view', key); } catch { /* privémodus */ } draw(); },
     }, icon(ic))));
     countEl.textContent = String(shown.length);
-    if (previewHost.firstChild !== preview.el) mount(previewHost, preview.el);
-    if (listEl.firstChild !== previewHost) mount(listEl, previewHost, galleryHead, itemsHost);
+    if (listEl.firstChild !== galleryHead) mount(listEl, galleryHead, itemsHost);
     const menu = (v) => videoMenu(v, reload, { mayUpload, mayManage });
     if (state.view === 'cards') {
-      mount(itemsHost, h('div', { class: 'video-cards', role: 'list' }, shown.map((v) => videoCard(v, { selected: v.id === selected.id, onSelect: select, menu: menu(v) }))));
+      mount(itemsHost, h('div', { class: 'video-cards', role: 'list' }, shown.map((v) => videoCard(v, { menu: menu(v) }))));
       return;
     }
     // Opleveringen gegroepeerd per type, zodra er types zijn ingevuld.
@@ -728,50 +708,6 @@ async function viewProject(id, tab = 'videos') {
     mount(itemsHost, h('div', { class: 'video-list', role: 'list' }, shown.map((v) => videoRow(v, reload, { mayUpload, mayManage }))));
   }
 
-  /**
-   * Grote voorvertoning van de gekozen video met een korte samenvatting. Niets speelt vanzelf af en er
-   * wordt pas media geladen bij "Afspelen". Kiezen verandert nooit een status.
-   */
-  function previewSection(v) {
-    const lv = v.latestVersion;
-    const sv = v.sharedVersion;
-    const stage = h('div', { class: `preview-stage${v.meta?.orientation === 'staand' ? ' is-portrait' : ''}` });
-    const playBtn = h('button', { type: 'button', class: 'preview-play', 'aria-label': `${v.title} afspelen` },
-      v.posterVersionId ? posterImg(v.posterVersionId) : h('span', { class: 'poster-empty' }, icon('film')),
-      h('span', { class: 'preview-play-icon', 'aria-hidden': 'true' }, icon('play')),
-      lv?.duration ? h('span', { class: 'thumb-duration' }, timecode(lv.duration)) : null);
-    const fileLine = h('p', { class: 'preview-file small muted' });
-    playBtn.addEventListener('click', async () => {
-      if (!lv) return;
-      playBtn.disabled = true;
-      try {
-        const video = await api('GET', `/api/videos/${v.id}`);
-        if (preview.id !== v.id) return; // intussen een andere video gekozen
-        const version = video.versions[0];
-        const player = teamPlayerFor(version);
-        preview.player = player;
-        mount(stage, player.el);
-        player.play();
-        if (version.originalFilename) fileLine.textContent = `Bestand: ${version.originalFilename}`;
-      } catch (err) { toast(err.message, 'error'); playBtn.disabled = false; }
-    });
-    mount(stage, playBtn);
-    const metaBits = [v.meta?.kindLabel, v.meta?.aspect, lv ? `v${lv.number}` : null].filter(Boolean);
-    return h('section', { class: 'project-preview', 'aria-label': 'Voorvertoning' },
-      stage,
-      h('div', { class: 'preview-summary' },
-        lv ? statusPill(lv.status) : null,
-        h('h2', { class: 'preview-title', title: v.title }, v.title),
-        h('div', { class: 'preview-meta' }, metaBits.flatMap((m, i) => (i ? [h('span', { class: 'meta-dot', 'aria-hidden': 'true' }, '·'), m] : [m]))),
-        h('p', { class: 'preview-client small' }, icon('eye'), sv ? (sv.number === lv?.number ? `Klant ziet v${sv.number}` : `Klant ziet v${sv.number} · intern nieuwste v${lv?.number}`) : 'Nog niet gedeeld met de klant'),
-        v.openComments || v.delivery ? h('div', { class: 'preview-badges' },
-          v.openComments ? h('span', { class: 'badge badge-warn', title: 'Open reacties van de klant' }, icon('chat'), `${v.openComments} open`) : null,
-          v.delivery ? h('span', { class: `badge ${v.delivery.available ? 'badge-ok' : 'badge-warn'}` }, icon('package'), `Opgeleverd v${v.delivery.versionNumber}`) : null) : null,
-        fileLine,
-        h('div', { class: 'preview-actions' },
-          h('a', { href: `/video/${v.id}`, 'data-nav': true, class: 'btn btn-lg' }, icon('play'), h('span', { class: 'btn-label' }, 'Video openen')),
-          videoMenu(v, reload, { mayUpload, mayManage, large: true }))));
-  }
   search.addEventListener('input', () => { state.q = search.value; draw(); });
   mount(galleryHead, h('h2', {}, 'Alle video’s', countEl), h('div', { class: 'gallery-tools' }, h('div', { class: 'search toolbar-search' }, icon('search'), search), filterBar, viewToggle));
 
@@ -1068,12 +1004,12 @@ async function renameDialog(v, reload) {
 }
 
 /** Kaart in het video-overzicht: kiezen = in de voorvertoning tonen; de titel opent de werkplek. */
-function videoCard(v, { selected, onSelect, menu }) {
+function videoCard(v, { menu }) {
   const lv = v.latestVersion;
   const portrait = v.meta?.orientation === 'staand';
   const poster = v.posterVersionId ? `/api/versions/${v.posterVersionId}/poster` : null;
-  const card = h('div', { class: `video-row video-card${selected ? ' is-selected' : ''}`, role: 'listitem', dataset: { id: v.id } },
-    h('button', { type: 'button', class: `video-card-thumb${portrait ? ' is-portrait' : ''}`, 'aria-pressed': String(selected), 'aria-label': `${v.title} in de voorvertoning tonen`, onClick: () => onSelect(v) },
+  const card = h('div', { class: 'video-row video-card', role: 'listitem', dataset: { id: v.id } },
+    h('a', { href: `/video/${v.id}`, 'data-nav': true, class: `video-card-thumb${portrait ? ' is-portrait' : ''}`, 'aria-label': `${v.title} openen`, tabindex: '-1' },
       poster && portrait ? blurBackdrop(poster) : null,
       poster ? posterImg(v.posterVersionId) : h('span', { class: 'poster-empty' }, icon('film')),
       lv?.duration ? h('span', { class: 'thumb-duration' }, timecode(lv.duration)) : null),
@@ -1087,7 +1023,6 @@ function videoCard(v, { selected, onSelect, menu }) {
         lv ? h('span', {}, `v${lv.number}`) : null,
         v.openComments ? h('span', { class: 'badge badge-warn', title: 'Open reacties van de klant' }, `${v.openComments} open`) : null,
         v.archivedAt ? h('span', { class: 'badge badge-neutral' }, 'Gearchiveerd') : null)));
-  card.addEventListener('click', (e) => { if (!e.target.closest('a, button, .menu-wrap')) onSelect(v); });
   return card;
 }
 

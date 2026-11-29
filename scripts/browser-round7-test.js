@@ -97,33 +97,21 @@ const mp4 = (name, sec, size = '640x360', pattern = 'testsrc2') => {
   const fien = await apiT('POST', '/api/users', { name: 'Fien Freelancer', email: 'fien@freelance.nl', password: 'een-lang-wachtwoord', role: 'freelancer' });
   await apiT('PUT', `/api/users/${fien.id}/projects`, { projects: [{ projectId: pA, role: 'freelancer', expiresAt: new Date(Date.now() + 86400000).toISOString() }] });
 
-  // ---------- Projectpagina: voorvertoning ----------
+  // ---------- Projectpagina: alleen het overzicht van video's (geen grote voorvertoning) ----------
   await page.goto(`${BASE}/projecten/${pA}`);
-  await page.waitForSelector('.project-preview');
+  await page.waitForSelector('.video-card');
+  check('geen grote voorvertoning bovenaan het project', (await page.locator('.project-preview').count()) === 0);
   check('geen autoplay: bij openen nog geen video geladen', (await page.locator('video').count()) === 0);
   check('lange projecttitel afgekapt met volledige titel beschikbaar', (await page.getAttribute('.project-head .page-title', 'title')) === LONG || (await page.textContent('.project-head .page-title')).trim() === LONG);
-  const firstTitle = (await page.textContent('.preview-title')).trim();
-  await page.click('.preview-play');
-  await page.waitForFunction(() => { const v = document.querySelector('.project-preview video'); return v && !v.paused && v.currentTime > 0.2; }, null, { timeout: 20000 });
-  check('afspelen start pas na klikken', true);
-  const other = firstTitle === 'Hoofdfilm' ? reel : main;
-  const otherTitle = other === reel ? 'Reel staand' : 'Hoofdfilm';
-  await page.click(`.video-card[data-id="${other.videoId}"] .video-card-thumb`);
-  await page.waitForFunction((t) => document.querySelector('.preview-title')?.textContent.trim() === t, otherTitle);
-  const playing = await page.evaluate(() => [...document.querySelectorAll('video')].filter((v) => !v.paused).length);
-  check('wisselen: vorige speler gestopt (geen geluid op de achtergrond)', playing === 0, `${playing} spelend`);
-  check('wisselen: voorvertoning en adresbalk tonen de gekozen video', new URL(page.url()).searchParams.get('video') === String(other.videoId));
-  check('kiezen in de voorvertoning verandert geen status', (await apiT('GET', `/api/videos/${main.videoId}`)).versions[0].status === 'in_review');
-  // Toetsenbord: kaart kiezen met Enter
-  await page.focus(`.video-card:not([data-id="${other.videoId}"]) .video-card-thumb`);
-  await page.keyboard.press('Enter');
-  await page.waitForFunction((t) => document.querySelector('.preview-title')?.textContent.trim() !== t, otherTitle);
-  check('toetsenbord: kaart kiezen met Enter', true);
-  await page.click(`.video-card[data-id="${reel.videoId}"] .video-card-thumb`);
-  await page.waitForSelector('.preview-stage.is-portrait');
-  const fit = await page.evaluate(() => getComputedStyle(document.querySelector('.preview-stage img')).objectFit);
-  check('staande video volledig zichtbaar (niet bijgesneden)', fit === 'contain', fit);
+  const fit = await page.evaluate((id) => getComputedStyle(document.querySelector(`.video-card[data-id="${id}"] .video-card-thumb img`)).objectFit, reel.videoId);
+  check('staande video volledig zichtbaar op de kaart (niet bijgesneden)', fit === 'contain', fit);
   await shot(page, '70-projectpagina');
+  await page.click(`.video-card[data-id="${main.videoId}"] .video-card-thumb`);
+  await page.waitForURL(`**/video/${main.videoId}`);
+  check('klik op een kaart opent de video', true);
+  check('openen verandert geen status', (await apiT('GET', `/api/videos/${main.videoId}`)).versions[0].status === 'in_review');
+  await page.goto(`${BASE}/projecten/${pA}`);
+  await page.waitForSelector('.video-card');
 
   // ---------- Omslag ----------
   const coverBefore = (await apiT('GET', `/api/projects/${pA}`)).cover;

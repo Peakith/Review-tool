@@ -125,12 +125,12 @@ test('één thumbnail voor alle versies: bestaande en nieuwe versies; automatisc
 
 test('meegeleverd logo van Studio Brutaal: klantweergave en bovenbalk; een geüpload logo gaat voor', async () => {
   const brand = (await admin.get('/api/brands')).data.find((b) => b.slug === 'studio-brutaal');
-  assert.equal(brand.logoUrl, '/shared/brand/studio-brutaal.webp');
+  assert.equal(brand.logoUrl, '/shared/brand/studio-brutaal.png');
   assert.equal(brand.defaultLogo, true);
   const file = await fetch(`${srv.base}${brand.logoUrl}`);
   assert.equal(file.status, 200);
-  assert.equal(file.headers.get('content-type'), 'image/webp');
-  assert.equal((await admin.get('/api/session')).data.studioLogo, '/shared/brand/studio-brutaal.webp');
+  assert.equal(file.headers.get('content-type'), 'image/png');
+  assert.equal((await admin.get('/api/session')).data.studioLogo, '/shared/brand/studio-brutaal.png');
   const mm = (await admin.get('/api/brands')).data.find((b) => b.slug === 'moviemates');
   assert.equal(mm.logoUrl, '/shared/brand/moviemates.png');
   assert.equal((await fetch(`${srv.base}${mm.logoUrl}`)).headers.get('content-type'), 'image/png');

@@ -107,7 +107,7 @@ selectie `#1D4ED8`). Contrast wordt in de browsertest `test:browser:ui` gemeten 
 | Versienummer en systeemstatus onderaan de zijbalk | Klein **onderaan elke pagina** (en zoals altijd in Instellingen › Opslag & back-ups) |
 | Knop **Opdrachten** in de zijbalk | Het toetsenbordlabel in het zoekveld (of ⌘K / Ctrl+K) |
 | Projectkop: titel met knoppen | **Kleine omslag** links, naam, klant en aantallen ernaast, **Vastzetten** bij de titel; rechts **Personen**, **Delen**, **Nieuwe video** en **⋯** (met **Omslag wijzigen…**) |
-| Videolijst op de projectpagina | **Grote voorvertoning** van de gekozen video met samenvatting (status, versie, wat de klant ziet, **Video openen**); daaronder kaarten met een blauwe selectierand, of de **lijst** (schakelaar rechts; de lijst groepeert per type zoals voorheen). De keuze staat in de adresbalk (`?video=…`) |
+| Videolijst op de projectpagina | Kaarten of de **lijst** (schakelaar rechts; de lijst groepeert per type zoals voorheen). Een kaart aanklikken opent de video. De grote voorvertoning van 0.9.0 is in 0.12.1 weer weggehaald |
 | Titel wijzigen met het potloodje in de rij | **⋯** bij de video → **Titel wijzigen…** (ook in de werkplek bij de titel) |
 | Projectenoverzicht met kleine kaarten | **Grote omslagen**, ster om vast te zetten, zoeken, filters en kaart/lijst |
 | Dashboard: Mijn taken, Nieuwe feedback, Wacht op klant, Recente projecten | Nieuw standaard: **Aandacht nodig**, **Vastgezet**, **Inbox**, **Bij de klant**. Wie het dashboard al had aangepast, houdt die indeling; de nieuwe blokken zijn toe te voegen via **Dashboard aanpassen** |

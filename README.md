@@ -322,6 +322,13 @@ brew install node ffmpeg
 - Zonder tekeningen gaat de iPhone direct naar de ingebouwde schermvullende weergave, zoals voorheen.
 - Dit is getest met een nagebootste iPhone-omgeving in Chrome, **niet op een echte iPhone**.
 
+## 0.12.1: logo en projectpagina
+
+- **Logo in de bovenbalk** is nu een gewone PNG. Het oude bestand was een WebP in animatieformaat, dat
+  Safari mogelijk maar half toonde (alleen het beeldmerk). Niet op Safari getest.
+- **Projectpagina** zonder grote voorvertoning: direct alle video's als kaarten of lijst. Een kaart opent
+  de video.
+
 ## Bouwronde 11 (0.12.0): status per klant en feedback van eerdere versies
 
 - **Dashboard › Aandacht nodig**: één overzicht over **alle klanten en projecten** met alleen de video's
@@ -399,11 +406,9 @@ brew install node ffmpeg
   [docs/HERINRICHTING.md](docs/HERINRICHTING.md).
 - **Bovenbalk** in plaats van de zijbalk; versie en systeemstatus klein onderaan.
 - **Projectpagina**: kleine omslag, naam, klant en aantallen, ster om vast te zetten; Personen, Delen,
-  Nieuwe video en ⋯; tabbladen Video’s · Feedback · Briefing · Oplevering · Activiteit; een grote
-  **voorvertoning** van de gekozen video met samenvatting (status, versie, wat de klant ziet, Video
-  openen) en daaronder kaarten of een lijst. Geen autoplay; er wordt pas media geladen als je op afspelen
-  klikt, en bij wisselen stopt de vorige speler. Kiezen verandert nooit een status. Staande video's
-  worden nooit bijgesneden.
+  Nieuwe video en ⋯; tabbladen Video’s · Feedback · Briefing · Oplevering · Activiteit; daaronder
+  alle video's als kaarten of als lijst (sinds 0.12.1 zonder grote voorvertoning bovenaan; een kaart
+  aanklikken opent de video). Geen autoplay. Staande video's worden nooit bijgesneden.
 - **Omslagen**: automatisch, of via **Omslag wijzigen…** een andere thumbnail of een frame; terug naar
   automatisch kan altijd. Klanten en freelancers zien alleen beeld uit gedeelde versies.
 - **Vastzetten**: ster per project, alleen voor jezelf, bovenaan het overzicht en in het dashboardblok
@@ -591,7 +596,7 @@ CHROME_PATH=/pad/naar/chrome npm run test:browser:kwaliteit # kwaliteitskeuze me
 CHROME_PATH=/pad/naar/chrome npm run test:browser:ronde6  # ⌘K met toetsenbord en beperkte rechten, identieke uploads in de wachtrij, klantvraag, freelancer verloopt (24)
 CHROME_PATH=/pad/naar/chrome npm run test:browser:ronde8  # donker in bestaande browser/privévenster/licht systeem, uitleg ingeklapt, e-mailveld, logo, eigen thumbnail, klantoverzicht (veel/geen acties, afgerond, fout + opnieuw, traag netwerk, ontbrekende thumbnails), reviewer vs akkoordgever, feedback zonder herladen, freelancer ingetrokken, mobiel, toetsenbord (46)
 CHROME_PATH=/pad/naar/chrome npm run test:browser:update-donker # 0.8.0 op Licht → update → gewoon verversen: donker, voorkeuren en sessie behouden (6)
-CHROME_PATH=/pad/naar/chrome npm run test:browser:ronde7  # voorvertoning wisselen (geen geluid op de achtergrond), omslag, vastzetten met twee accounts, freelancer verboden/verlopen, klantvolgorde, nieuwe versie, mobiele actiebalk (35)
+CHROME_PATH=/pad/naar/chrome npm run test:browser:ronde7  # projectpagina zonder voorvertoning, omslag, vastzetten met twee accounts, freelancer verboden/verlopen, klantvolgorde, nieuwe versie, mobiele actiebalk (35)
 npm run test:upgrade                                       # bijwerken vanaf 0.9.0 met echte gegevens: dashboardindeling behouden, oude lichte voorkeur zonder effect, omslag en vastzetten in back-up/herstel (51); `-- 5ae74b6` voor 0.8.0
 npm run test:offline-update                                # ZIP-update vanaf 0.9.0 met de echte startknop, zonder netwerk (Linux: unshare + python3) (11)
 ```

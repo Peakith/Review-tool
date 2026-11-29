@@ -47,7 +47,7 @@ function videoMeta(video, version) {
 const HEX = /^#[0-9a-f]{6}$/i;
 
 // Meegeleverde logo's per merk; een geüpload logo (Instellingen › Merken) gaat altijd voor.
-const DEFAULT_LOGOS = { 'studio-brutaal': '/shared/brand/studio-brutaal.webp', moviemates: '/shared/brand/moviemates.png' };
+const DEFAULT_LOGOS = { 'studio-brutaal': '/shared/brand/studio-brutaal.png', moviemates: '/shared/brand/moviemates.png' };
 // Los beeldmerk: klein logo op mobiel en icoon in het browsertabblad.
 const DEFAULT_ICONS = { moviemates: '/shared/brand/moviemates-icon.png' };
 

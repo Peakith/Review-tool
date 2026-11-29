@@ -188,8 +188,8 @@ Linux en Pixel 7-emulatie; **niet** in Safari, niet op jouw Mac en niet op een e
 | # | Doe | Verwacht | ✓ |
 |---|---|---|---|
 | 104 | Start met `Start Studio Review.command` en ververs een tabblad dat nog openstond. | Nachtblauwe app met het menu **bovenaan**; onderaan de pagina “Studio Review 0.8.0 (build …)”. Je projecten, thema en (eventueel aangepaste) dashboardindeling zijn er nog. | ☐ |
-| 105 | Open een bestaand project. | Links een kleine **omslag** (automatisch gekozen), naam, klant en aantallen, rechts Personen · Delen · Nieuwe video · ⋯. Daaronder de tabbladen en een grote voorvertoning van één video met status, versie en **Video openen**. Er speelt niets vanzelf. | ☐ |
-| 106 | Klik op afspelen in de voorvertoning, en kies tijdens het afspelen een andere kaart. | Het geluid stopt meteen; de voorvertoning toont de gekozen video (titel en versie kloppen). De status van beide video's is ongewijzigd. Een staande video is helemaal zichtbaar. | ☐ |
+| 105 | Open een bestaand project. | Links een kleine **omslag** (automatisch gekozen), naam, klant en aantallen, rechts Personen · Delen · Nieuwe video · ⋯. Daaronder de tabbladen en direct alle video's als kaarten (geen grote voorvertoning). Er speelt niets vanzelf. | ☐ |
+| 106 | Klik op een videokaart. | De video opent; de status is ongewijzigd. Een staande video is op de kaart helemaal zichtbaar. | ☐ |
 | 107 | **Omslag wijzigen** (op de omslag of via ⋯) → kies de thumbnail van een andere video → Omslag opslaan. Daarna nogmaals → **Automatisch**. | De omslag verandert in het project, in **Projecten** en (als vastgezet) op het dashboard. De thumbnail en titel van de video zelf blijven gelijk. Automatisch zet hem terug. | ☐ |
 | 108 | Klik de **ster** bij een project in **Projecten**. Herlaad; log uit en weer in. | Het project staat bovenaan en in het dashboardblok **Vastgezet**, ook na herladen en opnieuw inloggen. Een ander account ziet het niet als vastgezet. | ☐ |
 | 109 | Open als klant het klantportaal (privévenster) en klap **Alle projecten en video’s** open. Klik een ster en herlaad. | **Jouw acties** staat bovenaan; kleine omslagen alleen in het ingeklapte overzicht; het vastgezette project staat daar bovenaan (alleen in deze browser). | ☐ |
@@ -240,13 +240,14 @@ Met de aparte testgegevensmap. Getest met Chrome op Linux; **niet** op jouw Mac,
 | 132 | Plaats als klant een reactie zonder in te leveren. Wacht 24 uur (of test met een oude reactie). | Eén inboxmelding “… nog niet ingeleverd”; met e-mailadres en SMTP ook één mail aan de klant. | ☐ |
 | 133 | Laat een video goedkeuren via de akkoordlink en open **Project › Oplevering**. | Onder **Goedkeuringen (intern)**: video, versie, naam, e-mail, tijd en “via akkoordlink”. Trek de goedkeuring in (status corrigeren): “Ingetrokken” met reden. | ☐ |
 
-## Q. Korte Mac-test 0.12.0 (± 5 min)
+## Q. Korte Mac-test 0.12.0 / 0.12.1 (± 5 min)
 
 | # | Doe | Verwacht | ✓ |
 |---|---|---|---|
 | 134 | Open **Klanten › een klant** met meerdere gedeelde video's. | Bovenaan **Status per video** met Wacht op klant, Feedback binnen, Goedgekeurd en Opgeleverd. | ☐ |
 | 135 | Upload een nieuwe versie van een video waarop de klant feedback gaf, en open die versie. | Boven de reacties: “Nog open klantfeedback op versie 1 (x)” met links. | ☐ |
 | 136 | Open het **Dashboard**. | **Aandacht nodig** toont video's van alle klanten, gegroepeerd (Feedback binnen, Klaar om te delen, Goedgekeurd nog vrijgeven, Wacht op klant); geen concepten en niets wat al is opgeleverd. | ☐ |
+| 137 | Bekijk de bovenbalk in **Safari**. | Het volledige logo “STUDIO BRUTAAL” staat er, niet alleen het beeldmerk. | ☐ |
 
 ## Handmatige browsertestlijst
 Automatisch getest (`npm run test:browser`, zie de PR): **Chrome 141 desktop (Linux, headless)** en **Chrome 141 met Pixel 7-emulatie**. Al het andere moet nog met de hand. Voer per browser minstens stappen 8–11, 13, 19–20 en 7 uit.

@@ -249,6 +249,15 @@ Met de aparte testgegevensmap. Getest met Chrome op Linux; **niet** op jouw Mac,
 | 136 | Open het **Dashboard**. | **Aandacht nodig** toont video's van alle klanten, gegroepeerd (Feedback binnen, Klaar om te delen, Goedgekeurd nog vrijgeven, Wacht op klant); geen concepten en niets wat al is opgeleverd. | ☐ |
 | 137 | Bekijk de bovenbalk in **Safari**. | Het volledige logo “STUDIO BRUTAAL” staat er, niet alleen het beeldmerk. | ☐ |
 
+## R. Korte Mac-test 0.13.0 (± 10 min)
+
+| # | Doe | Verwacht | ✓ |
+|---|---|---|---|
+| 138 | Video met klantreacties › ⋯ › **Feedback exporteren…** › **Markers voor DaVinci Resolve (EDL)**. In Resolve: *Timeline › Import › Timeline Markers from EDL*. | Een marker per reactie op het juiste moment, met naam en tekst. (Begint je tijdlijn niet op 01:00:00:00, dan schuiven ze op.) | ☐ |
+| 139 | Zelfde met **Markers voor Premiere Pro (XML)**, in Premiere *Bestand › Importeren*. | Een reeks “… - feedback” met een marker per reactie. | ☐ |
+| 140 | Video › Info › Eigenschappen › **Watermerk: Tonen voor de klant** aan. Open de reviewlink in Safari (Mac en iPhone), ook volledig scherm. | “CONCEPT · klantnaam” schuin over het beeld; knoppen blijven bruikbaar. Op iPhone opent volledig scherm groot in de pagina, mét watermerk. | ☐ |
+| 141 | Open een reviewlink in een privévenster, speel een stuk af, pauzeer. Kijk daarna bij het team: projectkaart en Info › Eigenschappen. | “x% bekeken” op de kaart; bij Bekeken door klant hoe vaak geopend en het percentage. Een eigen bezoek als ingelogd teamlid telt niet mee. | ☐ |
+
 ## Handmatige browsertestlijst
 Automatisch getest (`npm run test:browser`, zie de PR): **Chrome 141 desktop (Linux, headless)** en **Chrome 141 met Pixel 7-emulatie**. Al het andere moet nog met de hand. Voer per browser minstens stappen 8–11, 13, 19–20 en 7 uit.
 

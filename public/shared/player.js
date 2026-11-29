@@ -64,7 +64,7 @@ const playedLabel = (video) => {
  * Sneltoetsen (als de speler of de pagina focus heeft): spatie/K afspelen,
  * J/L of ←/→ 5 seconden, , en . één beeld, F volledig scherm, M geluid.
  */
-export function createPlayer({ src, poster, duration: knownDuration, fps = 25, hls: hlsSource = null, unavailable = null }) {
+export function createPlayer({ src, poster, duration: knownDuration, fps = 25, hls: hlsSource = null, unavailable = null, watermark = null }) {
   // Geen src als er afspeelversies zijn: die laadt de kwaliteitskeuze hieronder (HLS).
   const video = h('video', { src: hlsSource?.levels?.length ? undefined : (src || undefined), poster, preload: 'metadata', playsinline: true, 'webkit-playsinline': true, controlsList: 'nodownload noremoteplayback', disablePictureInPicture: true, draggable: 'false' });
   // Geen “Video opslaan als…” via het contextmenu. Dit is geen kopieerbeveiliging: wat afgespeeld
@@ -93,7 +93,9 @@ export function createPlayer({ src, poster, duration: knownDuration, fps = 25, h
     h('div', { class: 'pc-row' }, playBtn, timeEl, h('span', { class: 'pc-spacer' }), h('span', { class: 'pc-quality-wrap' }, qualityBtn, qualityMenu), rateBtn, muteBtn, fsBtn));
   // Laag precies boven het werkelijke videobeeld (zonder zwarte randen) voor tekeningen.
   const overlay = h('div', { class: 'pc-overlay', hidden: true });
-  const stage = h('div', { class: 'player-stage' }, video, overlay, bigPlay, loading, loadError);
+  // Watermerk (bijv. “CONCEPT · klant”) over het beeld; staat ook in schermopnames en volledig scherm.
+  const mark = watermark ? h('div', { class: 'pc-watermark', 'aria-hidden': 'true' }, h('span', {}, watermark)) : null;
+  const stage = h('div', { class: 'player-stage' }, video, overlay, mark, bigPlay, loading, loadError);
   const el = h('div', { class: 'player', tabindex: '-1' }, stage, controls);
 
   let markers = [];
@@ -284,7 +286,8 @@ export function createPlayer({ src, poster, duration: knownDuration, fps = 25, h
     page.focus();
   }
   function fallbackFullscreen() {
-    if (!video.webkitEnterFullscreen) return setPageFull(true);
+    // De ingebouwde iPhone-speler toont geen watermerk: dan altijd groot in de pagina.
+    if (!video.webkitEnterFullscreen || watermark) return setPageFull(true);
     if (hasDrawings()) return showFsChoice();
     return video.webkitEnterFullscreen(); // iOS Safari zonder tekeningen
   }

@@ -278,6 +278,33 @@ const DARK = 'rgb(11, 20, 36)';
   await f.waitForSelector('.page-title');
   check('freelancer: Mijn account ook na herladen bereikbaar (geen witte foutpagina)', /Mijn account/.test(await f.textContent('.page-title')));
 
+  // ---------- 4b. Watermerk en kijkstatistiek (0.13.0) ----------
+  await apiT('PATCH', `/api/videos/${reel.videoId}`, { watermark: true });
+  const reelLink = (await apiT('GET', `/api/videos/${reel.videoId}`)).links.find((l) => l.role === 'reviewer').url;
+  const gctx = await browser.newContext(ctxOpts);
+  const gp = await gctx.newPage();
+  watch(gp, 'gast');
+  await gp.goto(reelLink);
+  await gp.waitForSelector('.pc-watermark');
+  check('watermerk over de video: “Concept · klant”', /Concept · Bakkerij Jansen/.test(await gp.textContent('.pc-watermark')));
+  check('watermerk blokkeert de bediening niet', (await gp.evaluate(() => getComputedStyle(document.querySelector('.pc-watermark')).pointerEvents)) === 'none');
+  await shot(gp, '85-watermerk');
+  // Zonder afspeelversies speelt hier niets af; de voortgang komt via de klantroute zoals de browser die meldt
+  // (echt afspelen wordt in de kwaliteitstest gecontroleerd).
+  const reelTok = reelLink.split('/').pop();
+  await gp.request.post(`${BASE}/api/review/${reelTok}/activity`, { headers: H, data: { type: 'playback_started', versionId: reel.versionId, requestId: rid('pb1') } });
+  await gp.request.post(`${BASE}/api/review/${reelTok}/activity`, { headers: H, data: { type: 'progress', versionId: reel.versionId, progress: 65 } });
+  const views = (await apiT('GET', `/api/videos/${reel.videoId}`)).views;
+  check('kijkstatistiek: geopend en 65% bekeken', views.progress === 65 && views.opened >= 1, JSON.stringify(views));
+  await gp.close();
+  await gctx.close();
+  await page.goto(`${BASE}/projecten/${pA}`);
+  await page.waitForSelector(`.video-card[data-id="${reel.videoId}"]`);
+  check('projectkaart toont hoeveel de klant heeft bekeken', /\d+% bekeken/.test(await page.textContent(`.video-card[data-id="${reel.videoId}"]`)));
+  await page.goto(`${BASE}/video/${reel.videoId}?tab=info`);
+  await page.waitForSelector('.info-list:visible');
+  check('videowerkplek: “Bekeken door klant” en watermerkschakelaar', /Bekeken door klant/.test(await page.textContent('.info-list')) && /Tonen voor de klant/.test(await page.textContent('.info-list')));
+
   // ---------- 5. Mobiel ----------
   const m = await (await browser.newContext({ ...devices['Pixel 7'], locale: 'nl-NL', timezoneId: 'Europe/Amsterdam', colorScheme: 'light' })).newPage();
   watch(m, 'mobiel');

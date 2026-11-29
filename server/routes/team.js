@@ -13,6 +13,7 @@ const { activeDeliveryOf, deliveryState, validApproval, releaseProblem, REASON_T
 const { protectionDto } = require('../linkguard');
 const { hlsRoutes } = require('../variants');
 const { clientLanguage } = require('../clientportal');
+const { viewStats } = require('../activity');
 
 // Media voor het team: wel cachen, maar bij elk gebruik opnieuw laten controleren, zodat
 // een item in de prullenbak of ingetrokken toegang direct effect heeft.
@@ -69,6 +70,7 @@ function teamRoutes(router, db, config, { finalize, access, storage, notifier, v
       openComments: shared ? openClientComments(shared.id) : 0,
       rounds: { count: roundCount(v.id), included: roundsIncluded(v) },
       delivery: deliverySummaryOf(v),
+      views: shared ? viewStats(db, v.id, shared.id) : null,
     };
   }
 
@@ -263,6 +265,8 @@ function teamRoutes(router, db, config, { finalize, access, storage, notifier, v
       channel: v.channel,
       approverName: v.approver_name,
       posterForAll: !!v.poster_version_id,
+      watermark: !!v.watermark,
+      views: shared ? viewStats(db, v.id, shared.id) : null,
       approverEmail: v.approver_email,
       project: { id: project.id, name: project.name, clientName: project.client_name, archivedAt: project.archived_at, brand: brandDto(db, project.brand_id) },
       portalLinkActive: !!activePortalLink(project.id),
@@ -321,8 +325,9 @@ function teamRoutes(router, db, config, { finalize, access, storage, notifier, v
   router.patch('/videos/:id', (req, res) => {
     const body = req.body || {};
     const changesApprover = body.approverName !== undefined || body.approverEmail !== undefined;
-    // Titel en gegevens (type, verhouding, kanaal) wijzigen: uploaden. Akkoordgever wijzigen: publiceren/delen.
-    const { video: v } = access.video(req, req.params.id, changesApprover ? 'publish' : 'upload', { write: true });
+    // Titel en gegevens (type, verhouding, kanaal) wijzigen: uploaden. Akkoordgever of watermerk: publiceren/delen.
+    const { video: v } = access.video(req, req.params.id, changesApprover || body.watermark !== undefined ? 'publish' : 'upload', { write: true });
+    const watermark = body.watermark !== undefined ? (body.watermark ? 1 : 0) : v.watermark;
     let kind = v.kind;
     if (body.kind !== undefined) {
       kind = body.kind || null;
@@ -345,8 +350,8 @@ function teamRoutes(router, db, config, { finalize, access, storage, notifier, v
     const approverEmail = body.approverEmail !== undefined ? String(body.approverEmail).trim().slice(0, 200) : v.approver_email;
     if (approverEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(approverEmail)) throw new HttpError(400, 'Vul een geldig e-mailadres voor de akkoordgever in');
     db.tx(() => {
-      db.prepare('UPDATE videos SET title = ?, approver_name = ?, approver_email = ?, kind = ?, aspect_ratio = ?, channel = ?, rounds_included = ?, updated_at = ? WHERE id = ?')
-        .run(title, approverName, approverEmail, kind, aspect, channel, videoRounds, now(), v.id);
+      db.prepare('UPDATE videos SET title = ?, approver_name = ?, approver_email = ?, kind = ?, aspect_ratio = ?, channel = ?, rounds_included = ?, watermark = ?, updated_at = ? WHERE id = ?')
+        .run(title, approverName, approverEmail, kind, aspect, channel, videoRounds, watermark, now(), v.id);
       if (approverName !== v.approver_name || approverEmail !== v.approver_email) {
         // Andere akkoordgever: oude persoonlijke akkoordlinks verliezen hun geldigheid.
         db.prepare("UPDATE share_links SET revoked_at = ?, revoked_by = ? WHERE video_id = ? AND role = 'approver' AND revoked_at IS NULL")

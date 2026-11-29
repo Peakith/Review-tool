@@ -1254,3 +1254,5 @@ dialog.palette { border: 1px solid var(--line-2); border-top: 1px solid var(--li
 .attn-groups { display: grid; gap: 14px; }
 .attn-group-title { display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--text-2); margin: 0 0 2px; }
 .attn-group-title .icon { --icon-size: 15px; color: var(--sel); }
+
+.views-detail { display: grid; gap: 2px; }

@@ -210,6 +210,7 @@ function render() {
     unavailable: pb.unavailable,
     poster: version.hasPoster ? urls.poster(version.id) : undefined,
     duration: version.duration,
+    watermark: info.watermark,
   });
   // Nog in voorbereiding: af en toe opnieuw kijken, zonder dat getypte tekst verloren gaat.
   if (pb.waiting) schedulePlaybackCheck(version.id);
@@ -217,6 +218,7 @@ function render() {
   // Klantactiviteit: alleen de eerste keer afspelen per versie op deze pagina (niet in het teamvoorbeeld).
   if (!preview) {
     player.video.addEventListener('play', () => reportPlayback(version.id), { once: true });
+    trackProgress(player.video, version);
   }
   player.onMarkerClick((id) => { selectComment(id, true); showDrawing(state.comments.find((c) => c.id === id)); });
 
@@ -388,6 +390,34 @@ function reportPlayback(versionId) {
   const visitorName = isApprover() ? undefined : (store.get('rt-reviewer-name') || undefined);
   // Eén request-id: een herhaalpoging na een verbindingsfout telt niet dubbel. Mislukt het, dan niets doen.
   apiWithRetry('POST', `${base}/activity`, { type: 'playback_started', versionId, requestId: newRequestId(), visitorName }).catch(() => {});
+}
+
+/**
+ * Hoeveel procent van de versie echt is afgespeeld (unieke seconden, dus terugspoelen telt niet dubbel
+ * en vooruitspringen telt niet mee). Melden bij pauze, einde, elke 15 seconden en bij het sluiten.
+ */
+function trackProgress(video, version) {
+  const seen = new Set();
+  let sent = 0;
+  let timer = null;
+  const percent = () => {
+    const d = video.duration || version.duration;
+    return d ? Math.min(100, Math.round((seen.size / Math.max(1, Math.ceil(d))) * 100)) : 0;
+  };
+  const send = (closing = false) => {
+    const p = percent();
+    if (p <= sent) return;
+    sent = p;
+    const body = { type: 'progress', versionId: version.id, progress: p };
+    if (closing) {
+      fetch(`${base}/activity`, { method: 'POST', keepalive: true, credentials: 'same-origin', headers: { 'content-type': 'application/json', 'x-requested-with': 'review-tool' }, body: JSON.stringify(body) }).catch(() => {});
+    } else api('POST', `${base}/activity`, body).catch(() => {});
+  };
+  video.addEventListener('timeupdate', () => { if (!video.paused && !video.seeking) seen.add(Math.floor(video.currentTime)); });
+  video.addEventListener('play', () => { clearInterval(timer); timer = setInterval(() => { if (!video.isConnected) clearInterval(timer); else send(); }, 15_000); });
+  video.addEventListener('pause', () => { clearInterval(timer); send(); });
+  video.addEventListener('ended', () => send());
+  window.addEventListener('pagehide', () => send(true));
 }
 
 function howToCard() {

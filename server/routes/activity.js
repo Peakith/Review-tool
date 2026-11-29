@@ -1,7 +1,7 @@
 'use strict';
 const { HttpError } = require('../status');
 const {
-  TYPES, WINDOW_MINUTES, RETENTION_RANGE, DEFAULT_RETENTION_DAYS, recordActivity, shareLinkSource, retentionDays, purgeOldActivity,
+  TYPES, WINDOW_MINUTES, RETENTION_RANGE, DEFAULT_RETENTION_DAYS, recordActivity, recordProgress, shareLinkSource, retentionDays, purgeOldActivity,
 } = require('../activity');
 
 // Formele acties (al vastgelegd in hun eigen tabel; vallen niet onder de bewaartermijn van activiteit).
@@ -18,17 +18,18 @@ const SOURCES = {
   delivery_link: 'Opleverlink',
 };
 
-/** Klantkant: het enige signaal dat de browser zelf meldt, is “afspelen gestart”. */
+/** Klantkant: de browser meldt alleen “afspelen gestart” en daarna hoeveel procent is bekeken. */
 function activityClientRoutes(router, db) {
   // Valt onder de controle van /review/:token (link bestaat, niet ingetrokken, video bereikbaar).
   router.post('/review/:token/activity', (req, res) => {
-    if (req.body?.type !== 'playback_started') throw new HttpError(400, 'Onbekende activiteit');
+    if (!['playback_started', 'progress'].includes(req.body?.type)) throw new HttpError(400, 'Onbekende activiteit');
     const id = Number(req.body?.versionId);
     // Alleen een gepubliceerde versie van precies deze video; anders kan een bezoeker niets registreren.
     const ver = Number.isSafeInteger(id)
       ? db.prepare('SELECT * FROM versions WHERE id = ? AND video_id = ? AND shared_at IS NOT NULL AND trashed_at IS NULL').get(id, req.video.id)
       : null;
     if (!ver) throw new HttpError(404, 'Deze versie is niet beschikbaar.');
+    if (req.body.type === 'progress') return res.json({ ok: true, ...recordProgress(db, req, { versionId: ver.id, src: shareLinkSource(req.link), progress: req.body.progress }) });
     const requestId = /^[A-Za-z0-9_-]{8,64}$/.test(String(req.body?.requestId || '')) ? String(req.body.requestId) : null;
     const r = recordActivity(db, req, {
       projectId: req.project.id, type: 'playback_started', videoId: req.video.id, versionId: ver.id,
@@ -76,6 +77,7 @@ function activityRoutes(router, db, config, { access }) {
           visitorNameVerified: false,
           video: a.video_id ? { id: a.video_id, title: a.video_title } : null,
           versionNumber: a.version_number ?? null,
+          detail: a.type === 'playback_started' && a.progress ? `${a.progress}% bekeken` : null,
           href: versionHref(a.video_id, a.version_id),
         });
       }

@@ -322,6 +322,27 @@ brew install node ffmpeg
 - Zonder tekeningen gaat de iPhone direct naar de ingebouwde schermvullende weergave, zoals voorheen.
 - Dit is getest met een nagebootste iPhone-omgeving in Chrome, **niet op een echte iPhone**.
 
+## Bouwronde 12 (0.13.0): markers voor de montage, watermerk en kijkstatistiek
+
+- **Feedback als markers**: **Feedback exporteren…** heeft twee nieuwe formaten, voor één video tegelijk
+  (de nieuwste versie):
+  - **DaVinci Resolve (EDL)**: in Resolve via *Timeline › Import › Timeline Markers from EDL*. Uitgaande
+    van een tijdlijn die op 01:00:00:00 begint (standaard in Resolve).
+  - **Premiere Pro (XML)**: via *Bestand › Importeren*. Dat maakt een reeks met een marker per reactie.
+  Eén marker per reactie, op de tijdcode, met naam en tekst; afgehandelde reacties zijn groen in Resolve.
+  De framerate komt uit het geüploade bestand. **Niet getest in Resolve of Premiere zelf.**
+- **Watermerk**: per video aan te zetten (Info › Eigenschappen › Watermerk, met publicatierecht). De klant
+  ziet dan “CONCEPT · klantnaam” (bij een akkoordlink ook de naam van de akkoordgever) schuin over de video,
+  ook bij volledig scherm. Op iPhone opent volledig scherm dan “groot in de pagina” in plaats van de
+  ingebouwde iOS-speler, want die toont geen watermerk. Het watermerk zit niet in het videobestand zelf.
+- **Kijkstatistiek**: per video zie je of de klant de reviewpagina heeft geopend (hoe vaak, wanneer) en
+  hoeveel procent van de gedeelde versie maximaal is bekeken, per link of bezoeker (Info › Eigenschappen ›
+  Bekeken door klant). Op de projectkaarten staat “nog niet geopend” of “70% bekeken”. In Activiteit staat
+  het percentage bij “Afspelen gestart”. Bekeken = unieke seconden die echt zijn afgespeeld; vooruitspoelen
+  telt niet mee. Teambezoeken tellen niet mee. Er worden geen IP-adressen of apparaatgegevens bewaard.
+- **Wachtwoord op links** bestond al: knop **Beveiliging** bij elke link (zelf gekozen wachtwoord en
+  eventueel een vervaldatum).
+
 ## 0.12.1: logo en projectpagina
 
 - **Logo in de bovenbalk** is nu een gewone PNG. Het oude bestand was een WebP in animatieformaat, dat
@@ -592,9 +613,9 @@ npm run test:update-zip                                    # ZIP-update: oude ve
 CHROME_PATH=/pad/naar/chrome npm run test:browser:ui      # dashboard, zoeken, vaste donkere stijl en contrast (ook hover/uitgeschakeld/focus), bestandsnamen, thumbnail (37)
 CHROME_PATH=/pad/naar/chrome npm run test:browser:klanten # klanten, klantportaal NL/EN, goedkeuren, vorige/volgende, wachtwoord, vaste donkere stijl voor bezoekers, desktop + mobiel (47)
 CHROME_PATH=/pad/naar/chrome npm run test:browser:inbox   # inbox, browsermeldingen (nagebootst), activiteitentijdlijn (24)
-CHROME_PATH=/pad/naar/chrome npm run test:browser:kwaliteit # kwaliteitskeuze met hls.js, vertraagd netwerk, 4K/staand, geen origineel (23)
+CHROME_PATH=/pad/naar/chrome npm run test:browser:kwaliteit # kwaliteitskeuze met hls.js, vertraagd netwerk, 4K/staand, geen origineel, kijkpercentage uit echt afspelen (24)
 CHROME_PATH=/pad/naar/chrome npm run test:browser:ronde6  # ⌘K met toetsenbord en beperkte rechten, identieke uploads in de wachtrij, klantvraag, freelancer verloopt (24)
-CHROME_PATH=/pad/naar/chrome npm run test:browser:ronde8  # donker in bestaande browser/privévenster/licht systeem, uitleg ingeklapt, e-mailveld, logo, eigen thumbnail, klantoverzicht (veel/geen acties, afgerond, fout + opnieuw, traag netwerk, ontbrekende thumbnails), reviewer vs akkoordgever, feedback zonder herladen, freelancer ingetrokken, mobiel, toetsenbord (46)
+CHROME_PATH=/pad/naar/chrome npm run test:browser:ronde8  # watermerk, kijkstatistiek, donker in bestaande browser/privévenster/licht systeem, uitleg ingeklapt, e-mailveld, logo, eigen thumbnail, klantoverzicht (veel/geen acties, afgerond, fout + opnieuw, traag netwerk, ontbrekende thumbnails), reviewer vs akkoordgever, feedback zonder herladen, freelancer ingetrokken, mobiel, toetsenbord (51)
 CHROME_PATH=/pad/naar/chrome npm run test:browser:update-donker # 0.8.0 op Licht → update → gewoon verversen: donker, voorkeuren en sessie behouden (6)
 CHROME_PATH=/pad/naar/chrome npm run test:browser:ronde7  # projectpagina zonder voorvertoning, omslag, vastzetten met twee accounts, freelancer verboden/verlopen, klantvolgorde, nieuwe versie, mobiele actiebalk (35)
 npm run test:upgrade                                       # bijwerken vanaf 0.9.0 met echte gegevens: dashboardindeling behouden, oude lichte voorkeur zonder effect, omslag en vastzetten in back-up/herstel (51); `-- 5ae74b6` voor 0.8.0

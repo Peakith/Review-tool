@@ -1004,6 +1004,24 @@ async function renameDialog(v, reload) {
 }
 
 /** Kaart in het video-overzicht: kiezen = in de voorvertoning tonen; de titel opent de werkplek. */
+/** Korte kijkstatus voor kaarten en lijsten: nog niet geopend, geopend, of hoeveel is bekeken. */
+function viewsBadge(views) {
+  if (!views) return null;
+  if (!views.opened && !views.played) return h('span', { class: 'badge badge-neutral', title: 'De klant heeft deze video nog niet geopend' }, icon('eye'), 'nog niet geopend');
+  const text = views.played ? `${views.progress}% bekeken` : 'geopend, niet afgespeeld';
+  return h('span', { class: 'badge badge-neutral', title: `${views.opened}× geopend${views.lastOpenedAt ? `, laatst ${relativeDate(views.lastOpenedAt)}` : ''}` }, icon('eye'), text);
+}
+
+/** Uitgebreide kijkstatus voor de videowerkplek (per link of bezoeker). */
+function viewsDetail(views) {
+  if (!views) return h('span', { class: 'muted' }, 'nog niet gedeeld');
+  if (!views.opened && !views.played) return h('span', { class: 'muted' }, 'nog niet geopend');
+  return h('div', { class: 'views-detail' },
+    h('span', {}, `${views.opened}× geopend${views.lastOpenedAt ? `, laatst ${relativeDate(views.lastOpenedAt)}` : ''}`, views.played ? ` · maximaal ${views.progress}% van de gedeelde versie bekeken` : ' · nog niet afgespeeld'),
+    views.viewers.map((p) => h('span', { class: 'small muted' }, `${p.name || p.source}: ${p.progress}% bekeken, ${relativeDate(p.at)}`)),
+    h('span', { class: 'small muted' }, 'Bekeken = unieke seconden die echt zijn afgespeeld. Teambezoeken tellen niet mee.'));
+}
+
 function videoCard(v, { menu }) {
   const lv = v.latestVersion;
   const portrait = v.meta?.orientation === 'staand';
@@ -1022,6 +1040,7 @@ function videoCard(v, { menu }) {
         v.meta?.aspect ? h('span', {}, v.meta.aspect) : null,
         lv ? h('span', {}, `v${lv.number}`) : null,
         v.openComments ? h('span', { class: 'badge badge-warn', title: 'Open reacties van de klant' }, `${v.openComments} open`) : null,
+        viewsBadge(v.views),
         v.archivedAt ? h('span', { class: 'badge badge-neutral' }, 'Gearchiveerd') : null)));
   return card;
 }
@@ -1297,8 +1316,14 @@ function propertiesBlock(video, version, may, player, refresh) {
     try { await api('DELETE', `/api/versions/${version.id}/poster${video.posterForAll ? '?all=1' : ''}`); toast(video.posterForAll ? 'Thumbnail van alle versies staat weer op automatisch' : 'Thumbnail staat weer op automatisch', 'success'); refresh(); } catch (err) { toast(err.message, 'error'); restore(); }
   };
   const row = (label, value) => h('div', { class: 'info-row' }, h('dt', {}, label), h('dd', {}, value));
+  const mark = h('input', { type: 'checkbox', checked: !!video.watermark, disabled: !may('publish') });
+  mark.addEventListener('change', async () => {
+    try { await api('PATCH', `/api/videos/${video.id}`, { watermark: mark.checked }); video.watermark = mark.checked; toast(mark.checked ? 'Watermerk staat aan voor de klant' : 'Watermerk staat uit', 'success'); } catch (err) { mark.checked = !mark.checked; toast(err.message, 'error'); }
+  });
   return h('div', { class: 'info-props' },
     h('dl', { class: 'info-list' },
+      row('Bekeken door klant', viewsDetail(video.views)),
+      row('Watermerk', h('label', { class: 'check-row', title: 'Toont “Concept · klant” over de video op de reviewpagina en in het klantportaal' }, mark, ' Tonen voor de klant')),
       row('Oplevering', deliveryMeta(video, may('upload'))),
       row('Afgesproken rondes', video.roundsIncluded?.count ? `${video.roundsIncluded.count} ${video.roundsIncluded.source === 'video' ? '(voor deze video)' : '(projectstandaard)'}` : h('span', { class: 'muted' }, 'niet ingesteld')),
       row('Oorspronkelijke naam', h('span', { class: 'info-filename', title: 'Deze naam krijgt het bestand bij downloaden, ook als je de titel wijzigt.' }, f.originalFilename)),

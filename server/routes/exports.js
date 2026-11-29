@@ -2,6 +2,7 @@
 const { HttpError } = require('../status');
 const { contentDisposition } = require('../media');
 const { collect, toCsv, toPdf } = require('../export');
+const { toEdl, toFcpXml } = require('../markers');
 
 /**
  * Feedback exporteren als PDF of CSV.
@@ -10,14 +11,28 @@ const { collect, toCsv, toPdf } = require('../export');
  * Klanten krijgen nooit interne gegevens, ongeacht de parameters.
  */
 function exportRoutes(router, db, config, { access, storage, mode }) {
-  const FORMATS = { pdf: 'application/pdf', csv: 'text/csv; charset=utf-8' };
+  const FORMATS = { pdf: 'application/pdf', csv: 'text/csv; charset=utf-8', edl: 'text/plain; charset=utf-8', xml: 'application/xml; charset=utf-8' };
+  // Markers voor de montage (EDL voor Resolve, XML voor Premiere): alleen voor het team, één video tegelijk.
+  const MARKERS = { edl: toEdl, xml: toFcpXml };
+  const fpsOf = (versionId) => { try { return JSON.parse(db.prepare('SELECT source_info FROM media_jobs WHERE version_id = ?').get(versionId)?.source_info || '{}').fps || null; } catch { return null; } };
   const safeName = (s) => String(s || '').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, '-').replace(/\s+/g, ' ').trim().slice(0, 80);
 
   async function send(req, res, { project, videos, includeInternal }) {
     const format = req.params.format;
-    if (!FORMATS[format]) throw new HttpError(404, 'Onbekend exportformaat');
+    if (!FORMATS[format] || (MARKERS[format] && mode !== 'team')) throw new HttpError(404, 'Onbekend exportformaat');
     if (!videos.length) throw new HttpError(400, 'Kies minstens één video om te exporteren.');
+    if (MARKERS[format] && videos.length > 1) throw new HttpError(400, 'Markers maak je per video: kies één video.');
     const data = collect(db, { project, videos, includeInternal });
+    if (MARKERS[format]) {
+      // De nieuwste versie (die de klant ziet, of met interne notities ook een interne versie).
+      const version = data.videos[0].versions.at(-1);
+      if (!version) throw new HttpError(400, 'Deze video heeft nog geen versie met reacties om te exporteren.');
+      const title = `${videos[0].title} v${version.number}`;
+      const body = MARKERS[format]({ title, version, fps: fpsOf(version.id) });
+      const name = `Markers - ${safeName(title)}${format === 'edl' ? ' (Resolve)' : ' (Premiere)'}.${format}`;
+      res.set({ 'Content-Type': FORMATS[format], 'Content-Disposition': contentDisposition(name), 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' });
+      return res.send(body);
+    }
     const name = `Feedback - ${safeName(project.name)} - ${videos.length === 1 ? safeName(videos[0].title) : `${videos.length} video's`}${includeInternal ? ' - INTERN' : ''}.${format}`;
     const body = format === 'csv' ? Buffer.from(toCsv(data, { sep: req.query.scheiding === 'komma' ? ',' : ';' }), 'utf8') : await toPdf(data, { storage, tools: config.tools });
     res.set({ 'Content-Type': FORMATS[format], 'Content-Disposition': contentDisposition(name), 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' });

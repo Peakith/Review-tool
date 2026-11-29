@@ -3,6 +3,14 @@
 Alle bestaande functies blijven bestaan en vindbaar; oude adressen blijven werken. Rollen en rechten:
 [ROLLEN.md](ROLLEN.md).
 
+## Bouwronde 12 (0.13.0)
+
+| Nieuw | Waar |
+|---|---|
+| Markers voor DaVinci Resolve (EDL) en Premiere Pro (XML) | **Feedback exporteren…** (project ⋯ of video ⋯), één video |
+| Watermerk “CONCEPT · klant” over de video | Video › **Info › Eigenschappen › Watermerk** |
+| Geopend / % bekeken door de klant | Video › **Info › Eigenschappen › Bekeken door klant**; label op de projectkaart; percentage in **Activiteit** |
+
 ## Bouwronde 11 (0.12.0)
 
 | Nieuw | Waar |

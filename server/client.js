@@ -104,6 +104,8 @@ function clientVideoInfo(db, { video, project, role = 'reviewer', allowDownload 
     role,
     allowDownload,
     approver: video.approver_name ? { name: video.approver_name } : null,
+    // Watermerk over de video (team zet het per video aan): CONCEPT · klant of merk · naam van de akkoordgever.
+    watermark: video.watermark ? ['Concept', (project.client_id && db.prepare('SELECT name FROM clients WHERE id = ?').get(project.client_id)?.name) || project.client_name || brandDto(db, project.brand_id).name, role === 'approver' ? approverName : null].filter(Boolean).join(' · ') : null,
     // De persoon met de akkoordlink is geverifieerd via die persoonlijke link.
     identity: role === 'approver' ? { name: approverName, verified: true } : null,
     // Afspelen: via afspeelversies (kwaliteiten). Het origineel alleen als downloaden voor deze link mag.

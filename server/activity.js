@@ -77,6 +77,37 @@ function recordActivity(db, req, { projectId, type, videoId = null, versionId = 
   return { recorded: true, reason: team ? 'team' : null, team: !!team };
 }
 
+/**
+ * Hoeveel van de versie is bekeken (0–100, unieke seconden die de speler afspeelde), gemeld door de
+ * browser. Werkt de laatste “Afspelen gestart” van dezelfde link en versie bij; alleen hoger, nooit lager.
+ */
+function recordProgress(db, req, { versionId, src, progress }) {
+  const pct = Math.round(Number(progress));
+  if (!Number.isFinite(pct) || pct < 0 || pct > 100) return { recorded: false, reason: 'invalid' };
+  const linkKey = auth.sessionUser(db, req) ? `team:${src.linkKey}` : src.linkKey;
+  const row = db.prepare("SELECT id FROM client_activity WHERE link_key = ? AND type = 'playback_started' AND version_id = ? ORDER BY id DESC LIMIT 1").get(linkKey, versionId);
+  if (!row) return { recorded: false, reason: 'no-playback' };
+  db.prepare('UPDATE client_activity SET progress = MAX(COALESCE(progress, 0), ?) WHERE id = ?').run(pct, row.id);
+  return { recorded: true };
+}
+
+/**
+ * Kijkstatistiek van een video voor het team (alleen klantbezoeken, geen teambezoeken): hoe vaak de
+ * reviewpagina is geopend, of de gedeelde versie is afgespeeld en hoeveel ervan maximaal is bekeken.
+ */
+function viewStats(db, videoId, versionId) {
+  const opened = db.prepare("SELECT COUNT(*) AS n, MAX(created_at) AS last FROM client_activity WHERE video_id = ? AND type = 'review_opened' AND team = 0").get(videoId);
+  const plays = versionId ? db.prepare(`SELECT source_label, visitor_name, MAX(created_at) AS at, MAX(COALESCE(progress, 0)) AS progress, COUNT(*) AS n
+    FROM client_activity WHERE version_id = ? AND type = 'playback_started' AND team = 0 GROUP BY link_key, COALESCE(visitor_name, '') ORDER BY at DESC`).all(versionId) : [];
+  return {
+    opened: opened.n,
+    lastOpenedAt: opened.last,
+    played: plays.reduce((s, p) => s + p.n, 0),
+    progress: plays.reduce((m, p) => Math.max(m, p.progress), 0),
+    viewers: plays.slice(0, 8).map((p) => ({ name: p.visitor_name, source: p.source_label, at: p.at, progress: p.progress })),
+  };
+}
+
 function retentionDays(db) {
   const v = Number(db.prepare("SELECT value FROM settings WHERE key = 'activity_retention_days'").get()?.value);
   return Number.isInteger(v) && v >= RETENTION_RANGE[0] && v <= RETENTION_RANGE[1] ? v : DEFAULT_RETENTION_DAYS;
@@ -90,5 +121,5 @@ function purgeOldActivity(db, { days = retentionDays(db), at = Date.now() } = {}
 
 module.exports = {
   TYPES, WINDOW_MINUTES, DEFAULT_RETENTION_DAYS, RETENTION_RANGE,
-  shareLinkSource, portalSource, clientSource, deliverySource, isFirstRequest, recordActivity, retentionDays, purgeOldActivity,
+  shareLinkSource, portalSource, clientSource, deliverySource, isFirstRequest, recordActivity, recordProgress, viewStats, retentionDays, purgeOldActivity,
 };

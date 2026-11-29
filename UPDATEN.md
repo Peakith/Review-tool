@@ -5,6 +5,13 @@ Vanaf versie 0.2.0 staan programma en gegevens los van elkaar:
 - **Programma**: de uitgepakte map. Bij elke update komt er een nieuwe.
 - **Gegevens**: `~/Studio Review/` met daarin `gegevens/`, `backups/` en `instellingen.env`. Deze map blijft gewoon staan.
 
+## Van 0.12.x naar 0.13.0 (bouwronde 12: markers, watermerk, kijkstatistiek)
+
+Zelfde werkwijze: **eerst een back-up**, app stoppen, nieuwe ZIP in een nieuwe map, starten, verversen
+(onderaan **Studio Review 0.13.0**). Geen nieuwe onderdelen, dus geen internet nodig. De database krijgt
+bij de eerste start automatisch twee kolommen erbij (watermerk per video en kijkpercentage); bestaande
+gegevens blijven staan. Kijkpercentages worden pas vanaf deze versie gemeten.
+
 ## Van 0.12.0 naar 0.12.1 (logo, projectpagina)
 
 Zelfde werkwijze: back-up, app stoppen, nieuwe ZIP in een nieuwe map, starten, verversen (onderaan

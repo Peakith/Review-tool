@@ -473,6 +473,8 @@ const COLUMNS = [
   ['videos', 'rounds_included', 'INTEGER'],
   // Thumbnail voor alle versies: de versie waarvan de eigen thumbnail naar elke (nieuwe) versie gaat (0.10.0).
   ['videos', 'poster_version_id', 'INTEGER'],
+  ['videos', 'watermark', 'INTEGER NOT NULL DEFAULT 0'],
+  ['client_activity', 'progress', 'INTEGER'],
   ['versions', 'round_id', 'INTEGER'],
   ['versions', 'change_note', "TEXT NOT NULL DEFAULT ''"],
   ['versions', 'share_request_id', 'TEXT'],

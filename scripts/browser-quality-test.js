@@ -121,6 +121,10 @@ const mp4 = (name, size, sec) => {
   // Tekening en fragment behouden bij wisselen
   await c.fill('#reviewer-name', 'Eva');
   await c.evaluate(() => document.querySelector('.player video').pause());
+  // 0.13.0: kijkstatistiek uit echt afspelen (bij pauzeren gemeld), niet meer dan 100%.
+  let views = null;
+  for (let i = 0; i < 40 && !(views?.progress > 0); i++) { await c.waitForTimeout(250); views = (await apiT('GET', `/api/videos/${uhd.videoId}`)).views; }
+  check('kijkstatistiek: afgespeeld deel komt binnen als percentage', views?.played >= 1 && views.progress > 0 && views.progress <= 100, JSON.stringify(views));
   const tk = server.db.prepare('SELECT token FROM share_links WHERE video_id = ? AND role = ?').get(uhd.videoId, 'reviewer').token;
   await c.request.post(`${BASE}/api/review/${tk}/versions/${uhd.versionId}/comments`, { headers: { ...H, 'x-reviewer-key': await c.evaluate(() => localStorage.getItem('rt-reviewer-key')) }, data: { body: 'Kader hier', timecode: 4, timecodeEnd: 7, authorName: 'Eva', requestId: 'tekening-aaaaaaaa', annotation: { v: 1, shapes: [{ t: 'rect', c: '#ff4d4f', a: [0.2, 0.2], b: [0.6, 0.6] }] } } });
   await c.reload();

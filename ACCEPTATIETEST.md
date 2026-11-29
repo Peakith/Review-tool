@@ -265,6 +265,12 @@ Met de aparte testgegevensmap. Getest met Chrome op Linux; **niet** op jouw Mac,
 | 142 | Sleep een WAV of MP3 (muziek of voice-over) in een project. | Er komt een item bij met een golfvorm als thumbnail. | ☐ |
 | 143 | Deel het en open de reviewlink in **Safari** (Mac en iPhone). Speel af, klik ergens op de golfvorm, plaats een reactie. | Het geluid speelt; klikken springt naar dat moment; de reactie staat op de juiste tijd. Geen downloadknop, geen Tekenen. | ☐ |
 
+## T. Korte Mac-test 0.15.0 (± 3 min)
+
+| # | Doe | Verwacht | ✓ |
+|---|---|---|---|
+| 144 | Open een reviewlink in **Safari** op de Mac, met een paar reacties. | Video groot links; rechts één paneel: status, reacties (scrollen bij veel reacties), invoerveld altijd onderaan zichtbaar zonder de pagina te scrollen. | ☐ |
+
 ## Handmatige browsertestlijst
 Automatisch getest (`npm run test:browser`, zie de PR): **Chrome 141 desktop (Linux, headless)** en **Chrome 141 met Pixel 7-emulatie**. Al het andere moet nog met de hand. Voer per browser minstens stappen 8–11, 13, 19–20 en 7 uit.
 

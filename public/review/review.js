@@ -265,13 +265,13 @@ function render() {
       value: store.get('rt-reviewer-email') || '',
       onInput: (e) => store.set('rt-reviewer-email', e.target.value.trim()),
     });
+    // Compact naast elkaar boven het invoerveld (zoals bij Vimeo); uitleg klein eronder.
     identity = h('div', { class: 'identity' },
-      h('label', { for: 'reviewer-name', class: 'field-label' }, tr('Je naam')),
-      nameInput,
-      h('div', { class: 'field-hint' }, tr('Zichtbaar bij je reacties, als “opgegeven naam” (niet geverifieerd).')),
-      h('label', { for: 'reviewer-email', class: 'field-label' }, tr('Je e-mailadres (optioneel)')),
-      emailInput,
-      h('div', { class: 'field-hint' }, tr('Dan mailen we je als het team op je reactie antwoordt. We gebruiken je adres alleen daarvoor.')));
+      h('div', { class: 'identity-fields' },
+        h('div', { class: 'identity-field' }, h('label', { for: 'reviewer-name', class: 'field-label' }, tr('Je naam')), nameInput),
+        h('div', { class: 'identity-field' }, h('label', { for: 'reviewer-email', class: 'field-label' }, tr('Je e-mailadres (optioneel)')), emailInput)),
+      h('div', { class: 'field-hint' }, tr('Zichtbaar bij je reacties, als “opgegeven naam” (niet geverifieerd).'), ' ',
+        tr('Dan mailen we je als het team op je reactie antwoordt. We gebruiken je adres alleen daarvoor.')));
   }
 
   // ---- Reacties ----
@@ -319,7 +319,7 @@ function render() {
   const download = info.allowDownload
     ? h('a', { class: 'btn btn-sm btn-ghost', href: `${base}/versions/${version.id}/download` }, icon('download'), h('span', { class: 'btn-label' }, tr('Download')))
     : null;
-  composeArea = h('div', { class: 'r-compose-area', hidden: !canAct() }, howTo, identity, composer.el);
+  composeArea = h('div', { class: 'r-compose-area', hidden: !canAct() }, identity, composer.el);
 
   mount(root,
     preview ? h('div', { class: 'preview-bar', role: 'note' }, icon('eye'),
@@ -332,11 +332,13 @@ function render() {
           h('span', {}, tr('Je bekijkt Versie {n} van {total}', { n: version.number, total: latest.number }), version.sharedAt ? ` · ${tr('gedeeld {date}', { date: formatDate(version.sharedAt) })}` : ''),
           h('span', { class: 'r-stage-actions' }, download, more)),
         preview ? null : expiryNote(info.linkExpiresAt)),
+      // Eén paneel zoals bij Vimeo: status bovenaan, reacties in het midden (scrollen), invoer altijd onderaan.
       h('aside', { class: 'r-panel', 'aria-label': tr('Reacties') },
         statusHost,
-        composeArea,
         h('div', { class: 'r-comments-head' }, h('h2', {}, tr('Reacties')), h('span', { class: 'small muted', id: 'comment-count' })),
-        commentsEl)),
+        canAct() ? howTo : null,
+        commentsEl,
+        composeArea)),
     actionsEl);
   drawStatus();
   drawComments();

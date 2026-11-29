@@ -5,6 +5,10 @@ Vanaf versie 0.2.0 staan programma en gegevens los van elkaar:
 - **Programma**: de uitgepakte map. Bij elke update komt er een nieuwe.
 - **Gegevens**: `~/Studio Review/` met daarin `gegevens/`, `backups/` en `instellingen.env`. Deze map blijft gewoon staan.
 
+## Van 0.14.1 naar 0.15.0 (klantpagina zoals Vimeo)
+
+Zelfde werkwijze (back-up, stoppen, nieuwe ZIP, starten). Alleen de indeling van de reviewpagina verandert.
+
 ## Van 0.14.0 naar 0.14.1 (zoekveld)
 
 Zelfde werkwijze (back-up, stoppen, nieuwe ZIP, starten). Alleen een kleine wijziging in de interface.

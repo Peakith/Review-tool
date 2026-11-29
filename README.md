@@ -322,6 +322,14 @@ brew install node ffmpeg
 - Zonder tekeningen gaat de iPhone direct naar de ingebouwde schermvullende weergave, zoals voorheen.
 - Dit is getest met een nagebootste iPhone-omgeving in Chrome, **niet op een echte iPhone**.
 
+## 0.15.0: klantpagina zoals Vimeo
+
+- **Overzichtelijker reviewpagina voor de klant** (computer en tablet in de breedte): de video groot links,
+  rechts één paneel over de volle hoogte met bovenaan de status, in het midden de reacties (scrollen) en
+  onderaan altijd het invoerveld. Naam en e-mailadres staan compact naast elkaar boven het invoerveld.
+  “Zo werkt het” staat ingeklapt boven de reacties. De knop “Alle feedback ingeleverd” blijft onderaan.
+- Op de telefoon blijft de indeling onder elkaar (video bovenaan vast), zoals in 0.14.
+
 ## 0.14.1: zoekveld
 
 - Het zoekveld in de bovenbalk is weer leeg zodra je een resultaat of de resultatenpagina opent. De

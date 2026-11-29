@@ -322,6 +322,20 @@ brew install node ffmpeg
 - Zonder tekeningen gaat de iPhone direct naar de ingebouwde schermvullende weergave, zoals voorheen.
 - Dit is getest met een nagebootste iPhone-omgeving in Chrome, **niet op een echte iPhone**.
 
+## 0.17.0: klaar voor livegang (review.studiobrutaal.nl)
+
+- **LIVEGANG.md**: stap voor stap een eigen server bij Hetzner, het A-record `review` bij Mijndomein,
+  installeren met één opdracht, eerste account, freelancers toevoegen en later bijwerken.
+- **deploy/installeer.sh**: controleert de DNS, installeert Docker, zet de firewall, maakt de
+  instellingen aan (`/etc/studio-review/review.env`), start app + Caddy (HTTPS via Let's Encrypt) en
+  toont de link voor het eerste account. Dezelfde opdracht werkt het later bij; gegevens blijven staan.
+- **Docker-image op Ubuntu 24.04** met ffmpeg 6.1, dezelfde versie als waarmee alle tests draaien.
+- **Caddy**: standaard zonder extra wachtwoord (live); de afgeschermde testmodus staat in
+  `deploy/Caddyfile.afgeschermd`.
+- Getest in een Linux-testomgeving: image bouwen, stack met HTTPS, account, upload, afspeelversies,
+  klantlink in de browser, installeren en bijwerken. Niet getest: een echte Hetzner-server, Let's
+  Encrypt, Mijndomein en de Terminal-stappen op een Mac.
+
 ## 0.16.0: klantpagina nog meer zoals Vimeo
 
 - **Kop op één regel**: logo, titel, versie en project; taalkeuze rechts.
@@ -729,7 +743,7 @@ PDF's gebruiken het meegeleverde lettertype DejaVu Sans (`server/fonts/`, vrije 
 Zie **[DEPLOY.md](DEPLOY.md)** voor een afgeschermde testomgeving met Docker en Caddy (HTTPS en een wachtwoord). Zie **[ACCEPTATIETEST.md](ACCEPTATIETEST.md)** om de klantflow zelf te doorlopen en voor de handmatige browsertestlijst.
 
 ### Nog nodig voor livegebruik
-1. **Hosting**: een server of VPS met Docker, een domein (DNS A-record) en een persistente schijf (zie DEPLOY.md). Pas dan zijn project-, review- en akkoordlinks bereikbaar voor klanten; lokaal beginnen ze met `localhost` en werken ze alleen op je eigen Mac. Zet dan ook `PUBLIC_URL`.
+1. **Hosting**: stap voor stap in **LIVEGANG.md** (Hetzner-server, A-record bij Mijndomein, `deploy/installeer.sh`). Pas dan zijn project-, review- en akkoordlinks bereikbaar voor klanten; lokaal beginnen ze met `localhost` en werken ze alleen op je eigen Mac. Zet dan ook `PUBLIC_URL`.
 2. **Back-ups**: lokaal ingebouwd (zie *Gegevens, back-ups en opslag*). Zet de back-upmap bij voorkeur op een andere schijf, of kopieer hem regelmatig naar een externe schijf. Voor objectopslag (S3, R2) is nog een opslagadapter nodig.
 3. **E-mail (niet gebouwd)**: links worden nu gekopieerd en zelf verstuurd. De inbox en browsermeldingen werken alleen in de app zelf (met een open tabblad). Voor uitnodigingen en meldingen per e-mail is een SMTP-dienst nodig.
 4. **Teamleden buiten deze Mac**: inboxen, taken en meldingen zijn per account gebouwd, maar zolang de app op `localhost` draait, kunnen collega’s en freelancers op andere computers er niet bij.

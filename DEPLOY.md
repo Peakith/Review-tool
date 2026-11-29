@@ -1,8 +1,10 @@
+> **Livegang op review.studiobrutaal.nl:** volg **LIVEGANG.md**. Dat gebruikt `deploy/installeer.sh` en is in een Linux-testomgeving getest (image bouwen, HTTPS via Caddy, installeren en bijwerken). Dit bestand beschrijft de handmatige weg en de afgeschermde testmodus (`deploy/Caddyfile.afgeschermd`).
+
 # Afgeschermde testomgeving opzetten
 
 De testomgeving bestaat uit de app plus Caddy. Caddy regelt automatisch HTTPS en zet de hele omgeving achter één gedeeld wachtwoord. Daardoor kan alleen wie de logingegevens heeft de team- en klantpagina's openen, ook de reviewlinks.
 
-> **Status:** de `Dockerfile`, `deploy/compose.yaml` en `deploy/Caddyfile` zijn geschreven, maar in de ontwikkelomgeving **niet gebouwd of gestart**: Docker en publieke tunnels waren daar niet beschikbaar. Draai na de eerste start de controle uit stap 5.
+> **Status (0.17.0):** het image en de compose-stack zijn gebouwd en gestart in een Linux-testomgeving, met een lokaal certificaat. Een echte server en Let's Encrypt zijn nog niet getest.
 
 ## Wat je nodig hebt
 | Nodig | Voorbeeld | Waarom |
@@ -23,7 +25,7 @@ De testomgeving bestaat uit de app plus Caddy. Caddy regelt automatisch HTTPS en
    cp deploy/voorbeeld.env deploy/.env
    docker run --rm caddy:2.8 caddy hash-password --plaintext 'kies-een-sterk-wachtwoord'
    ```
-   Vul in `deploy/.env` in: `DOMAIN`, een zelfgekozen `SETUP_TOKEN` (minstens 20 tekens) en `PREVIEW_PASSWORD_HASH` (de hash tussen enkele aanhalingstekens).
+   Vul in `deploy/.env` in: `DOMAIN`, een zelfgekozen `SETUP_TOKEN` (minstens 20 tekens), `CADDYFILE=Caddyfile.afgeschermd`, `PREVIEW_USER` en `PREVIEW_PASSWORD_HASH` (de hash tussen enkele aanhalingstekens).
 3. **Starten**
    ```bash
    docker compose -f deploy/compose.yaml --env-file deploy/.env up -d --build
@@ -39,7 +41,7 @@ De testomgeving bestaat uit de app plus Caddy. Caddy regelt automatisch HTTPS en
 - **Klant**: geen account. Die gebruikt de reviewlink of akkoordlink die het team kopieert.
 
 ## Naar livegang
-- Haal het `basic_auth`-blok uit `deploy/Caddyfile` weg, anders moeten klanten een extra wachtwoord invoeren.
+- Haal `CADDYFILE=Caddyfile.afgeschermd` uit `deploy/.env` (de standaard `deploy/Caddyfile` heeft geen extra wachtwoord).
 - Kies een eigen domein, regel back-ups van het volume `review-data` en plan onderhoud (`docker compose pull && up -d --build`).
 - Laat `ALLOW_UNVERIFIED_UPLOADS` uit. Het image installeert ffmpeg, dus uploads worden altijd gecontroleerd.
 

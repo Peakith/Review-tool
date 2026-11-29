@@ -322,6 +322,11 @@ brew install node ffmpeg
 - Zonder tekeningen gaat de iPhone direct naar de ingebouwde schermvullende weergave, zoals voorheen.
 - Dit is getest met een nagebootste iPhone-omgeving in Chrome, **niet op een echte iPhone**.
 
+## 0.14.1: zoekveld
+
+- Het zoekveld in de bovenbalk is weer leeg zodra je een resultaat of de resultatenpagina opent. De
+  zoekterm staat dan op de resultatenpagina zelf; terug naar het dashboard staat hij er niet meer.
+
 ## Bouwronde 13 (0.14.0): audio-review
 
 - **Audio uploaden**: naast video kun je nu **MP3, WAV en M4A** uploaden (muziek, voice-over, mix), op

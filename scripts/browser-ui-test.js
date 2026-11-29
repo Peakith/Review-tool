@@ -186,6 +186,7 @@ const mp4 = (name, size = '1920x1080', sec = 6, pat = 'testsrc2') => {
   await page.keyboard.press('Enter');
   await page.waitForSelector('.search-item');
   check('Enter opent de resultatenpagina', page.url().includes('/zoeken?q=LOGO-zoek'));
+  check('zoekbalk bovenaan weer leeg na zoeken (term staat op de resultatenpagina)', (await page.inputValue('.side-search input')) === '' && (await page.inputValue('.page input[type=search], main input[type=search]')) === 'LOGO-zoek');
   await shot(page, '54-zoeken');
   await page.click('.search-item:has-text("Opmerking 18")');
   await page.waitForSelector('.comment.is-active');

@@ -27,7 +27,8 @@ export function searchBox({ navigate, onShortcut = null, shortcutLabel = '/' }) 
   let timer;
   let seq = 0;
   const close = () => { list.hidden = true; input.setAttribute('aria-expanded', 'false'); active = -1; };
-  const open = (href) => { close(); input.blur(); navigate(href); };
+  // Na kiezen het zoekveld leegmaken: de resultatenpagina toont de zoekterm zelf, en terug naar een andere pagina staat hij er niet meer.
+  const open = (href) => { close(); input.value = ''; input.blur(); navigate(href); };
   function draw(q, groups) {
     items = [];
     const parts = [];

@@ -7,6 +7,7 @@ Alle bestaande functies blijven bestaan en vindbaar; oude adressen blijven werke
 
 | Nieuw | Waar |
 |---|---|
+| Eén overzicht van alle video's die aandacht nodig hebben, over alle klanten | **Dashboard › Aandacht nodig** (standaard: Aandacht nodig · Vastgezet · Inbox) |
 | Status per video voor een klant | **Klanten › klant**, bovenaan |
 | Open klantfeedback van eerdere versies | Werkplek van een nieuwere versie, tab **Reacties**, boven de lijst |
 

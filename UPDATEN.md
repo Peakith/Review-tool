@@ -9,6 +9,8 @@ Vanaf versie 0.2.0 staan programma en gegevens los van elkaar:
 
 Zelfde werkwijze: **eerst een back-up**, app stoppen, nieuwe ZIP in een nieuwe map, starten, verversen
 (onderaan **Studio Review 0.12.0**). Geen nieuwe onderdelen, geen wijzigingen aan de database.
+Had je het dashboard nooit aangepast, dan krijg je de nieuwe standaard (Aandacht nodig · Vastgezet ·
+Inbox); een eigen indeling blijft staan.
 
 ## Van 0.10.0 naar 0.11.0 (bouwronde 10: standaardmerk, Moviemates Studio's, herinnering, goedkeuringen)
 

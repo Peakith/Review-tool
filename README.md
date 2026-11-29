@@ -324,6 +324,11 @@ brew install node ffmpeg
 
 ## Bouwronde 11 (0.12.0): status per klant en feedback van eerdere versies
 
+- **Dashboard › Aandacht nodig**: één overzicht over **alle klanten en projecten** met alleen de video's
+  die nog iets nodig hebben, in vier groepen: **Feedback binnen**, **Klaar om te delen**, **Goedgekeurd,
+  nog vrijgeven** en **Wacht op klant** (met “x reacties nog niet ingeleverd”). Concepten en opgeleverde
+  video's staan er niet in; “Klaar om te delen” en “nog vrijgeven” zie je alleen met publicatierecht.
+  Het blok **Bij de klant** zit niet meer in de standaardindeling (toe te voegen via **Dashboard aanpassen**).
 - **Status per video** bovenaan elke klantpagina (**Klanten › klant**): wat **wacht op de klant** (met
   “x reacties nog niet ingeleverd” en een eventuele deadline), waar **feedback binnen** is, wat
   **goedgekeurd** is maar nog niet opgeleverd, en wat **opgeleverd** is. Telt de laatste gedeelde versie

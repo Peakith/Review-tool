@@ -246,6 +246,7 @@ Met de aparte testgegevensmap. Getest met Chrome op Linux; **niet** op jouw Mac,
 |---|---|---|---|
 | 134 | Open **Klanten › een klant** met meerdere gedeelde video's. | Bovenaan **Status per video** met Wacht op klant, Feedback binnen, Goedgekeurd en Opgeleverd. | ☐ |
 | 135 | Upload een nieuwe versie van een video waarop de klant feedback gaf, en open die versie. | Boven de reacties: “Nog open klantfeedback op versie 1 (x)” met links. | ☐ |
+| 136 | Open het **Dashboard**. | **Aandacht nodig** toont video's van alle klanten, gegroepeerd (Feedback binnen, Klaar om te delen, Goedgekeurd nog vrijgeven, Wacht op klant); geen concepten en niets wat al is opgeleverd. | ☐ |
 
 ## Handmatige browsertestlijst
 Automatisch getest (`npm run test:browser`, zie de PR): **Chrome 141 desktop (Linux, headless)** en **Chrome 141 met Pixel 7-emulatie**. Al het andere moet nog met de hand. Voer per browser minstens stappen 8–11, 13, 19–20 en 7 uit.

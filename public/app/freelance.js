@@ -148,6 +148,7 @@ async function viewVideo(id, pageHeader) {
   const player = createPlayer({
     poster: d.version.posterUrl || undefined,
     duration: d.version.duration,
+    audio: String(d.version.mimeType || '').startsWith('audio/'),
     hls: d.playback.levels.length ? { master: `${base}/master.m3u8`, levels: d.playback.levels, levelPlaylist: (l) => `${base}/${l}/index.m3u8`, levelFile: (l) => `${base}/${l}/seg.m4s` } : null,
     unavailable: d.playback.levels.length ? null : (d.playback.failed ? 'Deze video kan nu niet worden afgespeeld.' : 'De afspeelversie wordt nog voorbereid. Ververs de pagina over een paar minuten.'),
   });

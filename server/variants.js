@@ -25,11 +25,12 @@ const { HttpError } = require('./status');
  *   poging en een controle op vrije schijfruimte vóór elk niveau.
  */
 const LEVELS = [2160, 1440, 1080, 720];
-const LABELS = { 2160: '4K', 1440: '1440p', 1080: '1080p', 720: '720p' };
+// Niveau 0 = alleen geluid (audiobestanden).
+const LABELS = { 2160: '4K', 1440: '1440p', 1080: '1080p', 720: '720p', 0: 'Audio' };
 const label = (level) => LABELS[level] || `${level}p`;
 // Bovengrens bitrate per niveau (bits/s); de kwaliteit zelf wordt met CRF geregeld.
 const MAXRATE = { 2160: 20e6, 1440: 10e6, 1080: 6e6, 720: 3.5e6 };
-const maxrateFor = (level) => MAXRATE[level] || Math.max(1e6, Math.round(3.5e6 * (level / 720) ** 2));
+const maxrateFor = (level) => (level === 0 ? 256e3 : MAXRATE[level] || Math.max(1e6, Math.round(3.5e6 * (level / 720) ** 2)));
 const AUTO_RETRIES = 1;
 
 const keysFor = (stored, level) => ({ media: `${stored}.v${level}.m4s`, playlist: `${stored}.v${level}.m3u8` });
@@ -60,8 +61,11 @@ function runCapture(cmd, args) {
 async function probeSource(file, ffprobe) {
   const data = JSON.parse(await runCapture(ffprobe, ['-v', 'error', '-print_format', 'json', '-show_format', '-show_streams', file]));
   const v = (data.streams || []).find((s) => s.codec_type === 'video' && s.disposition?.attached_pic !== 1);
-  if (!v) throw new Error('Geen videospoor gevonden.');
   const a = (data.streams || []).find((s) => s.codec_type === 'audio');
+  if (!v && a) {
+    return { audioOnly: true, width: 0, height: 0, short: 0, duration: Number(data.format?.duration || a.duration) || 0, hasAudio: true, audioChannels: a.channels || 0, codec: a.codec_name };
+  }
+  if (!v) throw new Error('Geen videospoor gevonden.');
   let rotation = Number(v.tags?.rotate || 0);
   for (const sd of v.side_data_list || []) if (sd.rotation !== undefined) rotation = Number(sd.rotation);
   rotation = ((Math.round(rotation / 90) * 90) % 360 + 360) % 360;
@@ -86,6 +90,7 @@ async function probeSource(file, ffprobe) {
 async function codecsOf(file, ffprobe, hasAudio) {
   const data = JSON.parse(await runCapture(ffprobe, ['-v', 'error', '-print_format', 'json', '-show_streams', file]));
   const v = data.streams.find((s) => s.codec_type === 'video');
+  if (!v) return { codecs: 'mp4a.40.2', width: 0, height: 0 };
   const profile = { Baseline: 0x42, 'Constrained Baseline': 0x42, Main: 0x4d, High: 0x64 }[v.profile] || 0x64;
   const avc = `avc1.${profile.toString(16).padStart(2, '0')}00${Number(v.level || 40).toString(16).padStart(2, '0')}`;
   return { codecs: hasAudio ? `${avc},mp4a.40.2` : avc, width: v.width, height: v.height };
@@ -172,7 +177,7 @@ function createVariants({ db, config, storage }) {
       if (!t.ffmpeg || !t.ffprobe) throw Object.assign(new Error('ffmpeg ontbreekt op deze computer; afspeelversies kunnen niet worden gemaakt.'), { final: true });
       const src = storage.localPath(ver.stored_name);
       const info = await probeSource(src, t.ffprobe);
-      const levels = planLevels(levelBase(info));
+      const levels = info.audioOnly ? [0] : planLevels(levelBase(info));
       update(versionId, { levels: JSON.stringify(levels), source_info: JSON.stringify(info) });
       const done = new Set(variantsOf(versionId).map((v) => v.level));
       for (let i = 0; i < levels.length; i++) {
@@ -216,7 +221,12 @@ function createVariants({ db, config, storage }) {
     const [bw, bh] = landscape ? [long, level] : [level, long];
     const vf = [info.sar !== 1 ? 'scale=trunc(iw*sar/2)*2:ih,setsar=1' : null, `scale=w=${bw}:h=${bh}:force_original_aspect_ratio=decrease:force_divisible_by=2`, 'setsar=1'].filter(Boolean).join(',');
     const rate = maxrateFor(level);
-    const args = ['-y', '-v', 'error', '-nostdin', '-i', storage.localPath(ver.stored_name),
+    const hls = ['-f', 'hls', '-hls_time', '4', '-hls_playlist_type', 'vod', '-hls_segment_type', 'fmp4', '-hls_flags', 'single_file',
+      '-hls_segment_filename', tmpMedia, '-progress', 'pipe:1', tmpList];
+    // Alleen geluid: AAC 192 kbit/s stereo, zonder beeld.
+    const audioArgs = ['-y', '-v', 'error', '-nostdin', '-i', storage.localPath(ver.stored_name), '-map', '0:a:0', '-vn',
+      '-c:a', 'aac', '-b:a', '192k', '-ac', '2', '-ar', '48000', ...hls];
+    const args = info.audioOnly ? audioArgs : ['-y', '-v', 'error', '-nostdin', '-i', storage.localPath(ver.stored_name),
       '-map', '0:v:0', ...(info.hasAudio ? ['-map', '0:a:0'] : []),
       '-vf', vf, '-c:v', 'libx264', '-preset', config.variantPreset, '-crf', '20', '-maxrate', String(rate), '-bufsize', String(rate * 2),
       '-profile:v', 'high', '-pix_fmt', 'yuv420p', '-force_key_frames', 'expr:gte(t,n_forced*2)', '-sc_threshold', '0',
@@ -312,7 +322,9 @@ function playbackInfo(db, versionId) {
 function masterPlaylist(variants, fps) {
   const lines = ['#EXTM3U', '#EXT-X-VERSION:7', '#EXT-X-INDEPENDENT-SEGMENTS'];
   for (const v of [...variants].sort((a, b) => a.level - b.level)) {
-    lines.push(`#EXT-X-STREAM-INF:BANDWIDTH=${v.bandwidth},RESOLUTION=${v.width}x${v.height},CODECS="${v.codecs}"${fps ? `,FRAME-RATE=${Number(fps).toFixed(3)}` : ''}`);
+    lines.push(v.level === 0
+      ? `#EXT-X-STREAM-INF:BANDWIDTH=${v.bandwidth},CODECS="${v.codecs}"`
+      : `#EXT-X-STREAM-INF:BANDWIDTH=${v.bandwidth},RESOLUTION=${v.width}x${v.height},CODECS="${v.codecs}"${fps ? `,FRAME-RATE=${Number(fps).toFixed(3)}` : ''}`);
     lines.push(`${v.level}/index.m3u8`);
   }
   return `${lines.join('\n')}\n`;

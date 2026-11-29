@@ -41,6 +41,8 @@ function videoMeta(video, version) {
     aspectDetected: !video.aspect_ratio && !!detected,
     orientation: x && y ? (x > y ? 'liggend' : x < y ? 'staand' : 'vierkant') : null,
     channel: video.channel || '',
+    // Audiobestand (muziek, voice-over) in plaats van video.
+    audio: !!version?.mime_type?.startsWith('audio/'),
   };
 }
 

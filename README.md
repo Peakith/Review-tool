@@ -322,6 +322,20 @@ brew install node ffmpeg
 - Zonder tekeningen gaat de iPhone direct naar de ingebouwde schermvullende weergave, zoals voorheen.
 - Dit is getest met een nagebootste iPhone-omgeving in Chrome, **niet op een echte iPhone**.
 
+## Bouwronde 13 (0.14.0): audio-review
+
+- **Audio uploaden**: naast video kun je nu **MP3, WAV en M4A** uploaden (muziek, voice-over, mix), op
+  dezelfde manier: slepen of **Nieuwe video**. Het bestand wordt gecontroleerd op een echt audiospoor.
+- **Golfvorm**: de thumbnail is een golfvorm van het geluid. In de speler zie je die golfvorm met een balk
+  tot waar je bent; klikken op de golfvorm springt naar dat moment.
+- **Reageren op tijdcode** werkt zoals bij video, ook met **Bereik**. **Tekenen** staat bij audio uit.
+- **Downloaden blijft dicht**: klanten luisteren naar een afspeelversie (AAC 192 kbit/s stereo); het
+  originele bestand (bijvoorbeeld de WAV) krijgen ze alleen als je downloaden voor die link aanzet.
+  Het team luistert naar het origineel.
+- Feedback-export (PDF/CSV), markers voor Resolve/Premiere, versies, goedkeuren en opleveren werken
+  hetzelfde als bij video.
+- Er is geen kwaliteitskeuze en geen volledig scherm bij audio (niets te kiezen of te vergroten).
+
 ## Bouwronde 12 (0.13.0): markers voor de montage, watermerk en kijkstatistiek
 
 - **Feedback als markers**: **Feedback exporteren…** heeft twee nieuwe formaten, voor één video tegelijk
@@ -613,7 +627,7 @@ npm run test:update-zip                                    # ZIP-update: oude ve
 CHROME_PATH=/pad/naar/chrome npm run test:browser:ui      # dashboard, zoeken, vaste donkere stijl en contrast (ook hover/uitgeschakeld/focus), bestandsnamen, thumbnail (37)
 CHROME_PATH=/pad/naar/chrome npm run test:browser:klanten # klanten, klantportaal NL/EN, goedkeuren, vorige/volgende, wachtwoord, vaste donkere stijl voor bezoekers, desktop + mobiel (47)
 CHROME_PATH=/pad/naar/chrome npm run test:browser:inbox   # inbox, browsermeldingen (nagebootst), activiteitentijdlijn (24)
-CHROME_PATH=/pad/naar/chrome npm run test:browser:kwaliteit # kwaliteitskeuze met hls.js, vertraagd netwerk, 4K/staand, geen origineel, kijkpercentage uit echt afspelen (24)
+CHROME_PATH=/pad/naar/chrome npm run test:browser:kwaliteit # kwaliteitskeuze met hls.js, vertraagd netwerk, 4K/staand, geen origineel, kijkpercentage uit echt afspelen, audio-review (28)
 CHROME_PATH=/pad/naar/chrome npm run test:browser:ronde6  # ⌘K met toetsenbord en beperkte rechten, identieke uploads in de wachtrij, klantvraag, freelancer verloopt (24)
 CHROME_PATH=/pad/naar/chrome npm run test:browser:ronde8  # watermerk, kijkstatistiek, donker in bestaande browser/privévenster/licht systeem, uitleg ingeklapt, e-mailveld, logo, eigen thumbnail, klantoverzicht (veel/geen acties, afgerond, fout + opnieuw, traag netwerk, ontbrekende thumbnails), reviewer vs akkoordgever, feedback zonder herladen, freelancer ingetrokken, mobiel, toetsenbord (51)
 CHROME_PATH=/pad/naar/chrome npm run test:browser:update-donker # 0.8.0 op Licht → update → gewoon verversen: donker, voorkeuren en sessie behouden (6)

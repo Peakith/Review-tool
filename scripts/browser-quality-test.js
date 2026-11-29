@@ -195,6 +195,35 @@ const mp4 = (name, size, sec) => {
   check('mobiel: kwaliteitsmenu past in beeld', inView);
   await shot(m, '93-mobiel-kwaliteit');
 
+  // ---------- Audio-review (0.14.0): WAV met golfvorm, afspelen via de afspeelversie “Audio” ----------
+  const wav = path.join(S, 'Voice-over.wav');
+  execFileSync('ffmpeg', ['-y', '-v', 'error', '-f', 'lavfi', '-i', "sine=frequency=220:duration=8,volume='0.3+0.7*abs(sin(t))':eval=frame", wav]);
+  const au = await apiT('POST', `/api/projects/${pId}/videos`, { uploadId: await upload(wav, { projectId: pId }), title: 'Voice-over' });
+  await server.variants.whenIdle();
+  await apiT('POST', `/api/versions/${au.versionId}/ready`);
+  await apiT('POST', `/api/versions/${au.versionId}/share`, { round: 'new', requestId: `share-${au.versionId}-aaaaa` });
+  const ac = await (await browser.newContext(ctxOpts)).newPage();
+  watch(ac, 'audio');
+  await ac.goto(await linkOf(au.videoId));
+  await ac.waitForSelector('.player.is-audio .pc-audio-wave');
+  check('audio: golfvorm in plaats van beeld, geen kwaliteitsknop, volledig scherm of tekenen', await ac.isHidden('.pc-quality') && await ac.isHidden('.pc-controls button[aria-label^="Volledig scherm"]') && await ac.isHidden('.composer-tool:has-text("Tekenen")') && await ac.isVisible('.composer-tool:has-text("Bereik")'));
+  await ac.click('.pc-controls button[aria-label^="Afspelen"]');
+  const audioPlays = await ac.waitForFunction(() => { const v = document.querySelector('.player video'); return !v.paused && v.currentTime > 1; }, null, { timeout: 30000 }).then(() => true).catch(() => false);
+  const aState = await ac.evaluate(() => { const v = document.querySelector('.player video'); return { paused: v.paused, t: v.currentTime, rs: v.readyState, err: v.error?.message, src: v.currentSrc, d: v.duration }; });
+  check('audio speelt af via de afspeelversie (geen origineel)', audioPlays && !/\/media(\?|$)/.test(aState.src), JSON.stringify(aState));
+  await ac.evaluate(() => document.querySelector('.player video').pause());
+  const box = await ac.locator('.pc-audio').boundingBox();
+  await ac.mouse.click(box.x + box.width * 0.75, box.y + box.height / 2);
+  const t = await ac.evaluate(() => document.querySelector('.player video').currentTime);
+  check('klikken op de golfvorm springt naar dat moment (75% → ±6 s)', Math.abs(t - 6) < 0.5, `${t.toFixed(2)} s`);
+  await ac.fill('#reviewer-name', 'Eva');
+  await ac.fill('.composer textarea', 'Hier iets meer adem');
+  await ac.click('.composer button[type=submit]');
+  await ac.waitForSelector('.comment:has-text("Hier iets meer adem")');
+  check('audio: reactie op tijdcode geplaatst', /0:06/.test(await ac.textContent('.comment:has-text("Hier iets meer adem")')));
+  await shot(ac, '94-audio-review');
+  await ac.close();
+
   check('geen JavaScript-fouten', errors.length === 0, errors.slice(0, 4).join(' | '));
   await browser.close();
   listener.close();

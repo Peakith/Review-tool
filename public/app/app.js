@@ -670,7 +670,7 @@ async function viewProject(id, tab = 'videos') {
     if (!project.videos.length) {
       mount(listEl, h('button', { type: 'button', class: 'dropzone-big', onClick: chooseFiles },
         h('div', { class: 'empty-icon' }, icon('upload')),
-        h('strong', {}, 'Sleep video’s hierheen of klik om bestanden te kiezen'),
+        h('strong', {}, 'Sleep video’s of audio (MP3, WAV, M4A) hierheen of klik om bestanden te kiezen'),
         h('span', { class: 'muted' }, `${session.formats.map((f) => f.toUpperCase()).join(', ')} · tot ${formatBytes(session.maxUploadBytes)} per bestand · aanbevolen: H.264 in MP4`),
         h('span', { class: 'muted small' }, 'Elke upload wordt een eigen video en blijft intern (Concept) tot je hem deelt.')));
       return;
@@ -900,6 +900,7 @@ function teamPlayerFor(version) {
     hls: levels.length ? { master: `${base}/master.m3u8`, levels, levelPlaylist: (l) => `${base}/${l}/index.m3u8`, levelFile: (l) => `${base}/${l}/seg.m4s` } : null,
     poster: version.hasPoster ? `/api/versions/${version.id}/poster` : undefined,
     duration: version.duration,
+    audio: String(version.mimeType || '').startsWith('audio/'),
   });
 }
 
@@ -1078,6 +1079,7 @@ async function viewVideo(id) {
     hls: pbLevels.length ? { master: `${hlsBase}/master.m3u8`, levels: pbLevels, levelPlaylist: (l) => `${hlsBase}/${l}/index.m3u8`, levelFile: (l) => `${hlsBase}/${l}/seg.m4s` } : null,
     poster: version.hasPoster ? `/api/versions/${version.id}/poster` : undefined,
     duration: version.duration,
+    audio: String(version.mimeType || '').startsWith('audio/'),
   });
   // Een reactie kiezen: naar het moment, en een eventuele tekening tonen op het stilstaande beeld.
   const focusComment = (c) => { player.pause(); player.showAnnotation(c?.annotation || null); };
@@ -1146,6 +1148,7 @@ async function viewVideo(id) {
   drawVisibility();
   const composer = createComposer({
     player,
+    drawing: !String(version.mimeType || '').startsWith('audio/'),
     placeholder: 'Notitie bij dit moment…',
     draftKey: `team-draft-${version.id}`,
     before: visibilityToggle,
@@ -1337,7 +1340,7 @@ function propertiesBlock(video, version, may, player, refresh) {
         h('p', { class: 'small muted' }, !f.customPoster ? 'Automatisch gekozen frame.'
           : `${f.customPosterTime === null || f.customPosterTime === undefined ? 'Eigen afbeelding' : `Zelf gekozen frame op ${timecode(f.customPosterTime)}`}${video.posterForAll ? ', voor alle versies.' : ` voor versie ${version.number}.`}`),
         may('upload') ? h('div', { class: 'info-thumb-actions' },
-          button('Huidig frame gebruiken', { size: 'sm', icon: 'image', title: 'Pauzeer de video op het gewenste beeld', onClick: (e) => setFrame(e.currentTarget) }),
+          String(version.mimeType || '').startsWith('audio/') ? null : button('Huidig frame gebruiken', { size: 'sm', icon: 'image', title: 'Pauzeer de video op het gewenste beeld', onClick: (e) => setFrame(e.currentTarget) }),
           button('Afbeelding uploaden…', { size: 'sm', icon: 'upload', title: 'PNG, JPG of WebP tot 10 MB', onClick: pickImage }),
           h('label', { class: 'check-row small', title: 'Ook nieuwe versies krijgen deze thumbnail' }, forAll, ' Voor alle versies (ook nieuwe)'),
           f.customPoster ? button('Automatisch', { size: 'sm', variant: 'ghost', onClick: (e) => resetFrame(e.currentTarget) }) : null) : null)));

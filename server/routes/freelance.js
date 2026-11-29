@@ -152,7 +152,7 @@ function freelanceRoutes(router, db, config, { storage }) {
     res.json({
       project: { id: project.id, name: project.name, ...expiry(member) },
       video: { id: video.id, title: video.title, meta: videoMeta(video, ver) },
-      version: { id: ver.id, number: ver.number, duration: ver.duration_seconds, width: ver.width, height: ver.height, posterUrl: ver.has_poster ? `/api/freelance/versions/${ver.id}/poster` : null },
+      version: { id: ver.id, number: ver.number, duration: ver.duration_seconds, width: ver.width, height: ver.height, mimeType: ver.mime_type, posterUrl: ver.has_poster ? `/api/freelance/versions/${ver.id}/poster` : null },
       versions: shared.map((x) => ({ id: x.id, number: x.number, feedback: feedbackCount(x.id) })),
       // Alleen afspeelversies; nooit het origineel.
       playback: { levels: pb.levels, preparing: pb.preparing, failed: pb.failed, progress: pb.progress, original: false },

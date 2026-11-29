@@ -13,7 +13,7 @@ import { createAnnotator } from './annotate.js';
  *  - Tekenen: pen, pijl en rechthoek op het stilstaande beeld. Tekst blijft altijd mogelijk.
  * onSubmit(body, timecode, { timecodeEnd, annotation }) → true bij succes.
  */
-export function createComposer({ player, onSubmit, placeholder = tr('Schrijf een reactie bij dit moment…'), submitLabel = tr('Plaatsen'), draftKey, before = null, tools = true }) {
+export function createComposer({ player, onSubmit, placeholder = tr('Schrijf een reactie bij dit moment…'), submitLabel = tr('Plaatsen'), draftKey, before = null, tools = true, drawing = true }) {
   let pinned = false;
   let time = 0;
   let withTime = true;
@@ -36,7 +36,8 @@ export function createComposer({ player, onSubmit, placeholder = tr('Schrijf een
   const rangeBox = h('div', { class: 'composer-range', hidden: true });
   // ---- Tekenen ----
   const annotator = tools ? createAnnotator(player, { onChange: (v) => { annotation = v; show(); } }) : null;
-  const drawBtn = h('button', { type: 'button', class: 'composer-tool', title: tr('Tekenen op het stilstaande beeld'), 'aria-pressed': 'false' }, icon('pen'), h('span', {}, tr('Tekenen')));
+  // drawing: false bij audio (geen beeld om op te tekenen); Bereik blijft.
+  const drawBtn = h('button', { type: 'button', class: 'composer-tool', title: tr('Tekenen op het stilstaande beeld'), 'aria-pressed': 'false', hidden: !drawing }, icon('pen'), h('span', {}, tr('Tekenen')));
 
   const show = () => {
     at.setAttribute('aria-pressed', String(withTime));

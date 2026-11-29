@@ -3,6 +3,12 @@
 Alle bestaande functies blijven bestaan en vindbaar; oude adressen blijven werken. Rollen en rechten:
 [ROLLEN.md](ROLLEN.md).
 
+## Bouwronde 13 (0.14.0)
+
+| Nieuw | Waar |
+|---|---|
+| Audio (MP3, WAV, M4A) uploaden en laten reviewen | Project › **Nieuwe video** of slepen; dezelfde reviewlinks, klantportaal en oplevering |
+
 ## Bouwronde 12 (0.13.0)
 
 | Nieuw | Waar |

@@ -258,6 +258,13 @@ Met de aparte testgegevensmap. Getest met Chrome op Linux; **niet** op jouw Mac,
 | 140 | Video › Info › Eigenschappen › **Watermerk: Tonen voor de klant** aan. Open de reviewlink in Safari (Mac en iPhone), ook volledig scherm. | “CONCEPT · klantnaam” schuin over het beeld; knoppen blijven bruikbaar. Op iPhone opent volledig scherm groot in de pagina, mét watermerk. | ☐ |
 | 141 | Open een reviewlink in een privévenster, speel een stuk af, pauzeer. Kijk daarna bij het team: projectkaart en Info › Eigenschappen. | “x% bekeken” op de kaart; bij Bekeken door klant hoe vaak geopend en het percentage. Een eigen bezoek als ingelogd teamlid telt niet mee. | ☐ |
 
+## S. Korte Mac-test 0.14.0 (± 5 min)
+
+| # | Doe | Verwacht | ✓ |
+|---|---|---|---|
+| 142 | Sleep een WAV of MP3 (muziek of voice-over) in een project. | Er komt een item bij met een golfvorm als thumbnail. | ☐ |
+| 143 | Deel het en open de reviewlink in **Safari** (Mac en iPhone). Speel af, klik ergens op de golfvorm, plaats een reactie. | Het geluid speelt; klikken springt naar dat moment; de reactie staat op de juiste tijd. Geen downloadknop, geen Tekenen. | ☐ |
+
 ## Handmatige browsertestlijst
 Automatisch getest (`npm run test:browser`, zie de PR): **Chrome 141 desktop (Linux, headless)** en **Chrome 141 met Pixel 7-emulatie**. Al het andere moet nog met de hand. Voer per browser minstens stappen 8–11, 13, 19–20 en 7 uit.
 

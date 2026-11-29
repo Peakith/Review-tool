@@ -2,14 +2,18 @@
 const path = require('node:path');
 const { execFile } = require('node:child_process');
 
-// Formaten die de eerste versie accepteert. Er wordt niet getranscodeerd:
-// het bestand wordt afgespeeld zoals het is geüpload.
+// Toegestane formaten: video, en sinds 0.14.0 ook audio (muziek, voice-over). Het origineel blijft
+// onaangeroerd; klanten luisteren/kijken via afspeelversies.
 const FORMATS = {
   mp4: 'video/mp4',
   m4v: 'video/mp4',
   mov: 'video/quicktime',
   webm: 'video/webm',
+  mp3: 'audio/mpeg',
+  wav: 'audio/wav',
+  m4a: 'audio/mp4',
 };
+const isAudioExt = (ext) => String(FORMATS[ext] || '').startsWith('audio/');
 
 function extensionOf(filename) {
   const ext = path.extname(String(filename || '')).slice(1).toLowerCase();
@@ -131,6 +135,9 @@ const CONTAINERS = {
   m4v: ['mov', 'mp4'],
   mov: ['mov', 'mp4'],
   webm: ['webm', 'matroska'],
+  mp3: ['mp3'],
+  wav: ['wav'],
+  m4a: ['mov', 'mp4'],
 };
 
 /**
@@ -142,16 +149,25 @@ async function probe(file, extension, paths) {
   try {
     out = await run(paths.ffprobe, ['-v', 'error', '-print_format', 'json', '-show_format', '-show_streams', file]);
   } catch {
-    throw new Error('Het bestand kon niet als video worden gelezen. Controleer of het een geldig videobestand is.');
+    throw new Error(isAudioExt(extension)
+      ? 'Het bestand kon niet als audio worden gelezen. Controleer of het een geldig audiobestand is.'
+      : 'Het bestand kon niet als video worden gelezen. Controleer of het een geldig videobestand is.');
   }
   const data = JSON.parse(out);
   const formats = String(data.format?.format_name || '').split(',');
   if (!CONTAINERS[extension].some((f) => formats.includes(f))) {
     throw new Error(`De inhoud van het bestand past niet bij de extensie .${extension}.`);
   }
+  const audio = (data.streams || []).find((s) => s.codec_type === 'audio');
+  if (isAudioExt(extension)) {
+    // Audiobestand: een audiospoor is genoeg (een ingesloten hoesafbeelding telt niet als beeld).
+    if (!audio) throw new Error('Het bestand bevat geen audiospoor.');
+    const duration = Number(data.format?.duration || audio.duration);
+    if (!Number.isFinite(duration) || duration <= 0) throw new Error('De duur van het audiobestand kon niet worden bepaald.');
+    return { duration, width: null, height: null, videoCodec: null, audioCodec: audio.codec_name };
+  }
   const video = (data.streams || []).find((s) => s.codec_type === 'video' && s.disposition?.attached_pic !== 1);
   if (!video) throw new Error('Het bestand bevat geen videospoor.');
-  const audio = (data.streams || []).find((s) => s.codec_type === 'audio');
   const duration = Number(data.format?.duration || video.duration);
   if (!Number.isFinite(duration) || duration <= 0) throw new Error('De duur van de video kon niet worden bepaald.');
   return {
@@ -170,7 +186,14 @@ async function makePoster(file, posterFile, duration, paths) {
     await run(paths.ffmpeg, ['-y', '-v', 'error', '-ss', String(at), '-i', file, '-frames:v', '1', '-vf', 'scale=640:-2', posterFile], 120_000);
     return true;
   } catch {
-    return false;
+    // Geen beeld (audiobestand): een golfvorm als thumbnail.
+    try {
+      await run(paths.ffmpeg, ['-y', '-v', 'error', '-i', file, '-filter_complex',
+        'aformat=channel_layouts=mono,showwavespic=s=1280x720:colors=0xE3DC00,format=yuvj420p', '-frames:v', '1', posterFile], 120_000);
+      return true;
+    } catch {
+      return false;
+    }
   }
 }
 
@@ -182,6 +205,6 @@ async function makeFrame(file, out, at, paths) {
 }
 
 module.exports = {
-  FORMATS, extensionOf, titleFromFilename, normalizeTitle, downloadFilename, originalDownloadName,
+  FORMATS, isAudioExt, extensionOf, titleFromFilename, normalizeTitle, downloadFilename, originalDownloadName,
   contentDisposition, probe, makePoster, makeFrame, resolveTools, toolStatus,
 };

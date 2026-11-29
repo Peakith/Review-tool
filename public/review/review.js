@@ -211,6 +211,7 @@ function render() {
     poster: version.hasPoster ? urls.poster(version.id) : undefined,
     duration: version.duration,
     watermark: info.watermark,
+    audio: String(version.mimeType || '').startsWith('audio/'),
   });
   // Nog in voorbereiding: af en toe opnieuw kijken, zonder dat getypte tekst verloren gaat.
   if (pb.waiting) schedulePlaybackCheck(version.id);
@@ -276,6 +277,7 @@ function render() {
   // ---- Reacties ----
   const composer = createComposer({
     player,
+    drawing: !String(version.mimeType || '').startsWith('audio/'),
     draftKey: `review-draft-${token}-${version.id}`,
     placeholder: tr('Pauzeer op het juiste moment en typ hier je opmerking…'),
     onSubmit: async (body, timecode, { timecodeEnd, annotation } = {}) => {

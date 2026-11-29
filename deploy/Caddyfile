@@ -1,0 +1,9 @@
+# Live: app achter HTTPS (Let's Encrypt, automatisch vernieuwd). Klanten openen hun links zonder extra
+# wachtwoord. Voor een afgeschermde testomgeving: zet CADDYFILE=Caddyfile.afgeschermd in deploy/.env.
+{$DOMAIN} {
+	request_body {
+		max_size 20MB
+	}
+	encode gzip
+	reverse_proxy app:3000
+}
